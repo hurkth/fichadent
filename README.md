@@ -23,7 +23,7 @@ Fuera del MVP: varios doctores por consultorio, cobros, recordatorios automátic
 
 ### 1. Supabase (proyecto nuevo, región São Paulo)
 
-1. SQL Editor → ejecutar `supabase/migrations/0001_fichadent.sql`.
+1. SQL Editor → ejecutar en orden todos los archivos de `supabase/migrations/` (0001 a 0005).
 2. Authentication → Providers → Email → **desactivar "Confirm email"** mientras no haya SMTP propio
    (el correo de Supabase por defecto envía muy pocos mensajes por hora). Si se deja activo, el registro muestra "Revisa tu correo".
 3. Authentication → URL Configuration → Site URL = dominio de la app (y `http://localhost:3000` en Redirect URLs).
