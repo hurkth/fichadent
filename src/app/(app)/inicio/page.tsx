@@ -18,9 +18,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <main className="flex flex-1 flex-col gap-5 px-4 pt-5 md:gap-6 md:px-10 md:pt-7">
       <HomeHeader />
       <HomeSearch initialQuery={q} initialResults={initialResults}>
-        <div className="flex flex-col gap-4 md:h-40 md:flex-row">
-          <NextAppointmentCard items={today} alerts={alerts} className="md:w-[430px] md:shrink-0" />
-          <TodayStrip items={today} nextId={next?.id ?? null} className="md:flex-1" />
+        <div className="flex flex-col gap-4 lg:min-h-40 lg:flex-row">
+          <NextAppointmentCard items={today} alerts={alerts} className="lg:w-[430px] lg:shrink-0" />
+          <TodayStrip items={today} nextId={next?.id ?? null} className="lg:flex-1" />
         </div>
         <RecentPatients patients={recent} />
       </HomeSearch>

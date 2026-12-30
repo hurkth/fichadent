@@ -8,6 +8,7 @@ import {
   monthGrid,
   reminderMessage,
   shiftDate,
+  suggestedTime,
   time12,
   toIso,
   weekStart,
@@ -69,5 +70,18 @@ describe('agenda: fechas en Lima', () => {
     expect(reminderMessage({ name: 'Ana', clinicName: 'X', startsAt: '2026-10-08T09:00:00-05:00', today: '2026-10-05' })).toContain(
       'el jueves 8 de octubre a las 9:00 a. m.',
     );
+  });
+});
+
+describe('suggestedTime', () => {
+  const at = (hhmm: string) => new Date(`2026-12-30T${hhmm}:00-05:00`);
+  it('hoy propone la próxima media hora, nunca una hora pasada', () => {
+    expect(suggestedTime('2026-12-30', at('18:31'))).toBe('19:00');
+    expect(suggestedTime('2026-12-30', at('10:00'))).toBe('10:30');
+    expect(suggestedTime('2026-12-30', at('06:10'))).toBe('08:00');
+    expect(suggestedTime('2026-12-30', at('23:50'))).toBe('23:30');
+  });
+  it('otro día propone las 09:00', () => {
+    expect(suggestedTime('2026-12-31', at('18:31'))).toBe('09:00');
   });
 });

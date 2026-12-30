@@ -13,7 +13,7 @@ import { useToast } from '@/components/ui/toast';
 import { PatientAvatar } from '@/components/shared/patient-identity';
 import { usePatientSearch } from '@/hooks/use-patient-search';
 import { createAppointment, updateAppointment } from '@/lib/actions/appointments';
-import { DURATIONS, durationMinutes, limaDate, limaTime } from '@/lib/agenda';
+import { DURATIONS, durationMinutes, limaDate, limaTime, suggestedTime } from '@/lib/agenda';
 import { formatPhone, fullName, nameInitials } from '@/lib/format';
 import type { AppointmentFormValues } from '@/lib/schemas/appointment';
 import type { AgendaItem } from '@/types/domain';
@@ -70,7 +70,7 @@ export function AppointmentDialog({ open, onClose, appointment, initial, onSaved
     } else {
       setPatient(initial?.patient ?? null);
       setGuestMode(false);
-      setValues({ guest_name: '', guest_phone: '', date: initial?.date ?? '', time: initial?.time ?? '09:00', duration: 30, reason: '', notes: '' });
+      setValues({ guest_name: '', guest_phone: '', date: initial?.date ?? '', time: initial?.time ?? suggestedTime(initial?.date ?? ''), duration: 30, reason: '', notes: '' });
     }
   }, [open, appointment, initial]);
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { DEFAULT_HOURS, limaDate, limaMinutes, limaTime, limaToday, shortDay } from '@/lib/agenda';
 import { cn } from '@/lib/cn';
 import { APPOINTMENT_STATUS } from '@/lib/constants';
@@ -67,6 +67,21 @@ export function TimeGrid({ days, items, selectedId, onSelect, onSlot, onDay }: T
   const lanes = layout(visible);
   const multi = days.length > 1;
 
+  // Lleva a la vista la cita elegida (o la recién creada); al abrir, la hora actual o la primera cita.
+  const scroller = useRef<HTMLDivElement>(null);
+  const selectedItem = visible.find((a) => a.id === selectedId);
+  const firstItem = visible.reduce<number | null>((min, a) => Math.min(min ?? Infinity, limaMinutes(a.starts_at)), null);
+  const focusMin = selectedItem ? limaMinutes(selectedItem.starts_at) : days.includes(today) ? nowMin : firstItem;
+  const focusKey = selectedItem ? selectedItem.id : today ? 'inicio' : null;
+  const lastFocus = useRef<string | null>(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || focusKey === null || focusMin === null || lastFocus.current === focusKey) return;
+    lastFocus.current = focusKey;
+    const top = (focusMin - first * 60) * PX_PER_MIN;
+    if (top < el.scrollTop || top > el.scrollTop + el.clientHeight - HOUR_PX) el.scrollTop = Math.max(0, top - HOUR_PX);
+  }, [focusKey, focusMin, first]);
+
   const slot = (date: string) => (e: MouseEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
     const y = e.nativeEvent.offsetY;
@@ -105,7 +120,7 @@ export function TimeGrid({ days, items, selectedId, onSelect, onSlot, onDay }: T
         </div>
       ) : null}
 
-      <div className="max-h-[calc(100dvh-230px)] min-h-[420px] overflow-y-auto">
+      <div ref={scroller} className="max-h-[calc(100dvh-230px)] min-h-[420px] overflow-y-auto">
         <div className="relative grid" style={{ gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))` }}>
           {/* Horas */}
           <div className="relative" style={{ height: hours.length * HOUR_PX }}>

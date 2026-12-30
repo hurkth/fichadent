@@ -15,7 +15,7 @@ export interface FieldProps {
 /** Envoltorio de label + control + mensaje (error o ayuda). */
 export function Field({ label, htmlFor, required, error, hint, className, children }: FieldProps) {
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex min-w-0 flex-col gap-2', className)}>
       <label htmlFor={htmlFor} className="field-label">
         {label}
         {required ? ' *' : null}

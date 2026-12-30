@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -24,7 +24,16 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 }
 
 /** 4 pasos: servicio → pieza(s) FDI → estado → notas → Agregar. */
-export function TreatmentBuilder({ services, onAdd }: { services: ServiceOption[]; onAdd: (t: DraftTreatment) => void }) {
+export function TreatmentBuilder({
+  services,
+  onAdd,
+  onPendingChange,
+}: {
+  services: ServiceOption[];
+  onAdd: (t: DraftTreatment) => void;
+  /** Servicio elegido que todavía no se agrega a la visita (null si no hay). */
+  onPendingChange?: (serviceName: string | null) => void;
+}) {
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [teeth, setTeeth] = useState<string[]>([]);
   const [wholeMouth, setWholeMouth] = useState(false);
@@ -35,6 +44,8 @@ export function TreatmentBuilder({ services, onAdd }: { services: ServiceOption[
   const [priceError, setPriceError] = useState<string>();
 
   const service = services.find((s) => s.id === serviceId);
+  const pendingName = service?.name ?? null;
+  useEffect(() => onPendingChange?.(pendingName), [pendingName, onPendingChange]);
 
   const add = () => {
     if (!service) return;

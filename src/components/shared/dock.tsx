@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import { ClinicLogo } from '@/components/ui/logo';
 import { cn } from '@/lib/cn';
+import { askBeforeLeaving } from '@/lib/unsaved';
 import { useClinic } from './clinic-context';
 import { NAV_ITEMS } from './nav-items';
 import { UserMenu } from './user-menu';
@@ -41,7 +42,13 @@ function DockSearch() {
       else url.searchParams.delete('q');
       window.history.replaceState(null, '', url);
     } else if (value.trim()) {
-      router.push(`/inicio?q=${encodeURIComponent(value)}`);
+      const href = `/inicio?q=${encodeURIComponent(value)}`;
+      if (askBeforeLeaving(href)) {
+        setQ('');
+        ref.current?.blur();
+        return;
+      }
+      router.push(href);
     }
   };
 

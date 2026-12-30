@@ -117,7 +117,7 @@ export function ClinicSettingsForm({ session }: { session: ClinicSession }) {
         <Field label="Tu nombre (como te saludamos)" htmlFor="display_name" required error={errors.display_name}>
           <Input id="display_name" placeholder="Dra. Ana Quispe" invalid={!!errors.display_name} {...register('display_name')} />
         </Field>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <Field label="Celular / WhatsApp del consultorio" htmlFor="phone" error={errors.phone}>
             <Input id="phone" inputMode="tel" prefix="+51" invalid={!!errors.phone} {...register('phone')} />
           </Field>

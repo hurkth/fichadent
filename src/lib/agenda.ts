@@ -53,6 +53,15 @@ export function toIso(date: string, time: string): string {
   return `${date}T${time}:00${LIMA_OFFSET}`;
 }
 
+/** Hora sugerida para una cita nueva: hoy, la próxima media hora (desde las 08:00); otro día, 09:00. */
+export function suggestedTime(date: string, now: Date = new Date()): string {
+  const iso = now.toISOString();
+  if (date !== limaDate(iso)) return '09:00';
+  const next = Math.max(8 * 60, (Math.floor(limaMinutes(iso) / 30) + 1) * 30);
+  if (next > 23 * 60 + 30) return '23:30';
+  return `${String(Math.floor(next / 60)).padStart(2, '0')}:${String(next % 60).padStart(2, '0')}`;
+}
+
 function utc(date: string): Date {
   return new Date(`${date}T00:00:00Z`);
 }

@@ -32,7 +32,7 @@ export function TreatmentItem({ name, toothText, status, notes, onRemove, onStat
 
   const row = (
     <>
-      <span className={cn('min-w-0 flex-1 font-bold', size === 'lg' ? 'text-base' : 'text-[15px]')}>
+      <span className={cn('min-w-[min(100%,170px)] flex-1 font-bold', size === 'lg' ? 'text-base' : 'text-[15px]')}>
         {name}
         {notes ? <span className="mt-0.5 block text-[13px] font-medium text-ink-muted">{notes}</span> : null}
       </span>

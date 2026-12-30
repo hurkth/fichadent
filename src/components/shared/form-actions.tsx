@@ -22,7 +22,7 @@ export interface FormActionsProps {
 export function FormActions({ onCancel, submitLabel, submitting, disabled, size = 'md', form, icon, className }: FormActionsProps) {
   const online = useOnlineStatus();
   return (
-    <div className={cn('flex gap-3', className)}>
+    <div className={cn('flex gap-3', size === 'lg' && 'max-sm:flex-col-reverse', className)}>
       <Button variant="secondary" size={size} onClick={onCancel}>
         Cancelar
       </Button>
@@ -32,7 +32,7 @@ export function FormActions({ onCancel, submitLabel, submitting, disabled, size 
         size={size}
         loading={submitting}
         disabled={disabled || !online}
-        className={size === 'lg' ? 'flex-1 md:min-w-[320px] md:flex-none' : undefined}
+        className={size === 'lg' ? 'sm:flex-1 md:min-w-[320px] md:flex-none' : undefined}
       >
         {submitting ? null : (icon ?? <Check className="size-5" aria-hidden />)}
         {submitLabel}

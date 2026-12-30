@@ -113,7 +113,7 @@ export function ClinicSiteForm({ session, site, siteUrl }: { session: ClinicSess
         <Field label="Sobre el consultorio" htmlFor="site-about" error={errors.about}>
           <Textarea id="site-about" rows={4} value={f.about} placeholder="Quiénes somos, cómo atendemos, años de experiencia…" onChange={(e) => set('about', e.target.value)} />
         </Field>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <Field label="Horario de atención" htmlFor="site-hours" error={errors.hours}>
             <Textarea id="site-hours" rows={3} value={f.hours} placeholder={'Lun a vie: 9:00 a 13:00 y 15:00 a 20:00\nSáb: 9:00 a 13:00'} onChange={(e) => set('hours', e.target.value)} />
           </Field>

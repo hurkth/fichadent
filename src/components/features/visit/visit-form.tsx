@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/toast';
 import { FormActions } from '@/components/shared/form-actions';
 import { MedicalAlerts } from '@/components/shared/medical-alerts';
 import { PageHeader } from '@/components/shared/page-header';
+import { UnsavedGuard } from '@/components/shared/unsaved-guard';
 import { TreatmentItem } from '@/components/shared/treatment-item';
 import { createVisit } from '@/lib/actions/visits';
 import { VISIT_REASONS } from '@/lib/constants';
@@ -40,17 +41,27 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [saved, setSaved] = useState(false);
+  /** Tratamiento elegido que falta "Agregar": se avisa antes de guardar para no perderlo. */
+  const [pending, setPending] = useState<string | null>(null);
+  const [confirmPending, setConfirmPending] = useState(false);
 
   const back = `/pacientes/${patient.id}`;
-  const dirty = reason.trim() !== '' || notes.trim() !== '' || items.length > 0;
+  const dirty = reason.trim() !== '' || notes.trim() !== '' || items.length > 0 || pending !== null;
   const rows = items.reduce((n, t) => n + (t.wholeMouth ? 1 : t.teeth.length), 0);
   /** Precio de la fila: por pieza × piezas (boca completa = una vez). */
   const linePrice = (t: DraftTreatment) => (t.price === null ? null : t.price * (t.wholeMouth || t.teeth.length === 0 ? 1 : t.teeth.length));
   const priced = items.filter((t) => t.price !== null);
   const total = priced.reduce((acc, t) => acc + (linePrice(t) ?? 0), 0);
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending) setConfirmPending(true);
+    else void save();
+  };
+
+  const save = async () => {
+    setConfirmPending(false);
     setSaving(true);
     setError(null);
     const res = await createVisit(patient.id, {
@@ -58,13 +69,14 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
       reason,
       notes,
       appointment_id: appointmentId ?? null,
-      treatments: items.map(({ serviceId, teeth, wholeMouth, status, notes: n }) => ({ serviceId, teeth, wholeMouth, status, notes: n })),
+      treatments: items.map(({ serviceId, teeth, wholeMouth, status, notes: n, price }) => ({ serviceId, teeth, wholeMouth, status, notes: n, price })),
     });
     setSaving(false);
     if (!res.ok) {
       setError(res.error);
       return;
     }
+    setSaved(true);
     toast({
       title: 'Visita guardada',
       description: `${patient.shortName} · ${pluralize(res.data.count, 'tratamiento', 'tratamientos')}`,
@@ -153,7 +165,7 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
           ) : null}
         </Card>
 
-        <TreatmentBuilder services={services} onAdd={(t) => setItems((list) => [...list, t])} />
+        <TreatmentBuilder services={services} onAdd={(t) => setItems((list) => [...list, t])} onPendingChange={setPending} />
 
         <Card as="section" className="flex flex-col gap-2 p-5 md:px-6">
           <label htmlFor="visit-notes" className="field-label">
@@ -164,6 +176,18 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
 
         <FormActions onCancel={cancel} submitLabel="Guardar visita" submitting={saving} size="lg" className="md:justify-end" />
       </form>
+
+      <UnsavedGuard dirty={dirty && !saved} title="¿Salir sin guardar la visita?" />
+
+      <ConfirmDialog
+        open={confirmPending}
+        onClose={() => setConfirmPending(false)}
+        onConfirm={() => void save()}
+        title={`Falta agregar “${pending ?? ''}”`}
+        description="Elegiste ese tratamiento, pero no tocaste Agregar. Si guardas ahora, no quedará en la visita."
+        confirmLabel="Guardar sin él"
+        cancelLabel="Volver"
+      />
 
       <ConfirmDialog
         open={confirmCancel}

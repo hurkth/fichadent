@@ -170,16 +170,16 @@ export default async function DevScreen({
             initialQuery={q}
             initialResults={screen === "resultados" ? fxSearchResults : []}
           >
-            <div className="flex flex-col gap-4 md:h-40 md:flex-row">
+            <div className="flex flex-col gap-4 lg:min-h-40 lg:flex-row">
               <NextAppointmentCard
                 items={todayItems}
                 alerts={next ? fxAlerts.slice(0, 1) : []}
-                className="md:w-[430px] md:shrink-0"
+                className="lg:w-[430px] lg:shrink-0"
               />
               <TodayStrip
                 items={todayItems}
                 nextId={next?.id ?? null}
-                className="md:flex-1"
+                className="lg:flex-1"
               />
             </div>
             <RecentPatients

@@ -52,6 +52,19 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
     openNew ? { initial: { date: date >= today ? date : today, patient: openNew.patient } } : null,
   );
 
+  // El "+" del dock navega a ?nueva=1 estando ya en la agenda: abre "Nueva cita" y limpia la URL
+  // para que el siguiente toque vuelva a funcionar.
+  const wantsNew = params.get('nueva') !== null;
+  const newPatient = openNew?.patient;
+  useEffect(() => {
+    if (!wantsNew) return;
+    setDialog((d) => d ?? { initial: { date: date >= today ? date : today, patient: newPatient } });
+    const sp = new URLSearchParams(window.location.search);
+    sp.delete('nueva');
+    sp.delete('paciente');
+    window.history.replaceState(null, '', sp.size ? `${pathname}?${sp.toString()}` : pathname);
+  }, [wantsNew, newPatient, date, today, pathname]);
+
   const selected = useMemo(() => items.find((a) => a.id === selectedId) ?? null, [items, selectedId]);
 
   const go = useCallback(
@@ -175,15 +188,6 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
         }}
       />
 
-      {/* FAB móvil */}
-      <button
-        type="button"
-        aria-label="Nueva cita"
-        onClick={() => newAt(date >= today ? date : today)}
-        className="fixed right-5 bottom-28 z-20 flex size-16 cursor-pointer items-center justify-center rounded-[20px] border-0 bg-brand-700 text-white shadow-[0_10px_24px_rgba(17,17,17,.25)] md:hidden"
-      >
-        <Plus className="size-8" aria-hidden />
-      </button>
     </main>
   );
 }

@@ -142,7 +142,7 @@ export function ServicePricesForm({ services }: { services: ServiceSetting[] }) 
 
       <NewServiceCard categories={categories.map(([c]) => c)} onCreated={() => router.refresh()} />
 
-      <div className="sticky bottom-24 z-10 flex justify-end md:bottom-6">
+      <div className={cn('sticky bottom-28 z-10 flex justify-end md:bottom-[112px]', dirtyIds.length === 0 && 'invisible')}>
         <Button size="lg" loading={saving} disabled={dirtyIds.length === 0} onClick={save} className="w-full shadow-[0_10px_24px_rgba(17,17,17,.18)] md:w-auto md:min-w-[280px]">
           {saving ? null : <Check className="size-5" aria-hidden />}
           {dirtyIds.length ? `Guardar ${dirtyIds.length === 1 ? '1 cambio' : `${dirtyIds.length} cambios`}` : 'Sin cambios'}
@@ -215,7 +215,7 @@ function NewServiceCard({ categories, onCreated }: { categories: string[]; onCre
           <Input aria-label="Nombre de la nueva categoría" placeholder="Ej. Estética" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} />
         ) : null}
       </Field>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Field label="Precio" htmlFor="new-service-price" error={errors.price} hint={<span className="text-ink-muted">{requiresTooth ? 'Por pieza' : 'Por tratamiento'}</span>}>
           <Input
             id="new-service-price"

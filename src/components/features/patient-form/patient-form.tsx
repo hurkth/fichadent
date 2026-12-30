@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Card } from '@/components/ui/card';
 import { ChipGroup } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/dialog';
+import { UnsavedGuard } from '@/components/shared/unsaved-guard';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
@@ -42,6 +43,7 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
   const toast = useToast();
   const [duplicate, setDuplicate] = useState<DuplicateMatch | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -87,6 +89,7 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
       Object.entries(res.fieldErrors ?? {}).forEach(([k, msg]) => setError(k as keyof PatientFormValues, { message: msg }));
       return;
     }
+    setSaved(true);
     if (mode === 'create' && res.data) {
       toast({ title: 'Paciente guardado', description: res.data.record_number });
       router.push(`/pacientes/${res.data.id}`);
@@ -116,7 +119,7 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
 
         <Card as="section" className="flex flex-col gap-5 p-5 md:px-[26px] md:py-6">
           <h2 className="m-0 text-xl font-extrabold">Datos personales</h2>
-          <div className="grid gap-x-4 gap-y-[18px] sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-[18px] sm:grid-cols-2">
             <Field label="Nombres" required htmlFor="first_names" error={errors.first_names?.message}>
               <Input id="first_names" autoCapitalize="words" autoComplete="off" invalid={!!errors.first_names} {...register('first_names')} />
             </Field>
@@ -221,6 +224,8 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
 
         <FormActions onCancel={cancel} submitLabel="Guardar paciente" submitting={isSubmitting} disabled={!!duplicate} size="lg" className="md:justify-end" />
       </form>
+
+      <UnsavedGuard dirty={isDirty && !saved} />
 
       <ConfirmDialog
         open={confirmCancel}
