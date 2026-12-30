@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Globe, LogOut, PenLine, Settings, Tags } from 'lucide-react';
+import { ExternalLink, Globe, LogOut, PenLine, Settings, Tags, Users } from 'lucide-react';
 import { signOut } from '@/lib/actions/auth';
 import { cn } from '@/lib/cn';
 import { nameInitials } from '@/lib/format';
@@ -12,7 +12,7 @@ import { useClinic } from './clinic-context';
 /** Avatar con iniciales → consultorio, Ajustes y cerrar sesión. */
 export function UserMenu({ size = 'md', placement = 'down' }: { size?: 'sm' | 'md'; placement?: 'up' | 'down' }) {
   const online = useOnlineStatus();
-  const { displayName, email, clinic, isPlatformAdmin } = useClinic();
+  const { displayName, email, clinic, role, isPlatformAdmin } = useClinic();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -62,24 +62,36 @@ export function UserMenu({ size = 'md', placement = 'down' }: { size?: 'sm' | 'm
             className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base font-bold text-ink no-underline hover:bg-bg"
           >
             <Settings className="size-5" aria-hidden />
-            Ajustes del consultorio
+            {role === 'owner' ? 'Ajustes del consultorio' : 'Mi perfil'}
           </Link>
-          <Link
-            href="/ajustes?seccion=precios"
-            onClick={() => setOpen(false)}
-            className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base font-bold text-ink no-underline hover:bg-bg"
-          >
-            <Tags className="size-5" aria-hidden />
-            Precios de intervenciones
-          </Link>
-          <Link
-            href="/ajustes?seccion=web"
-            onClick={() => setOpen(false)}
-            className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base font-bold text-ink no-underline hover:bg-bg"
-          >
-            <Globe className="size-5" aria-hidden />
-            Mi web
-          </Link>
+          {role === 'owner' ? (
+            <>
+              <Link
+                href="/ajustes?seccion=precios"
+                onClick={() => setOpen(false)}
+                className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base font-bold text-ink no-underline hover:bg-bg"
+              >
+                <Tags className="size-5" aria-hidden />
+                Precios de intervenciones
+              </Link>
+              <Link
+                href="/ajustes?seccion=equipo"
+                onClick={() => setOpen(false)}
+                className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base font-bold text-ink no-underline hover:bg-bg"
+              >
+                <Users className="size-5" aria-hidden />
+                Equipo
+              </Link>
+              <Link
+                href="/ajustes?seccion=web"
+                onClick={() => setOpen(false)}
+                className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base font-bold text-ink no-underline hover:bg-bg"
+              >
+                <Globe className="size-5" aria-hidden />
+                Mi web
+              </Link>
+            </>
+          ) : null}
           {isPlatformAdmin ? (
             <Link
               href="/admin/landing"

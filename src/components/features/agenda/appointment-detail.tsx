@@ -8,7 +8,7 @@ import { Button, ButtonAnchor, ButtonLink } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
-import { useClinic } from '@/components/shared/clinic-context';
+import { useClinic, useTeam } from '@/components/shared/clinic-context';
 import { deleteAppointment, setAppointmentStatus } from '@/lib/actions/appointments';
 import { durationMinutes, limaDate, limaTime, longDay, reminderMessage } from '@/lib/agenda';
 import { cn } from '@/lib/cn';
@@ -29,6 +29,7 @@ export interface AppointmentDetailProps {
 /** Panel de la cita: estado, WhatsApp con mensaje listo, ficha, visita, reprogramar. */
 export function AppointmentDetail({ appointment: a, onEdit, onClose, className }: AppointmentDetailProps) {
   const { clinic } = useClinic();
+  const { many, nameOf } = useTeam();
   const router = useRouter();
   const toast = useToast();
   const [pending, startTransition] = useTransition();
@@ -84,6 +85,7 @@ export function AppointmentDetail({ appointment: a, onEdit, onClose, className }
             {a.record_number ? a.record_number : 'Sin ficha'}
             {a.phone ? ` · ${formatPhone(a.phone)}` : ''}
           </span>
+          {many ? <span className="text-[15px] font-bold text-ink-muted">Atiende: {nameOf(a.doctor_id) ?? 'sin asignar'}</span> : null}
         </div>
         {onClose ? (
           <Button variant="ghost" size="icon" aria-label="Cerrar detalle" onClick={onClose}>

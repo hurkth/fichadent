@@ -83,7 +83,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: '¿Quién puede ver a mis pacientes?',
-    a: 'Solo tú. Cada doctor tiene su propia cuenta y solo ve a sus pacientes. La información viaja cifrada y se guarda en la nube.',
+    a: 'Solo tú y las personas de tu consultorio que invites, cada una con su propia cuenta. Ningún otro consultorio puede verlos. La información viaja cifrada y se guarda en la nube.',
   },
   {
     q: '¿Necesito internet?',

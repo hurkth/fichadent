@@ -199,8 +199,10 @@ export type Database = {
           notes: string | null;
           deleted_at: string | null;
           created_by: string | null;
+          doctor_id: string | null;
         } & Timestamps;
         Insert: {
+          doctor_id?: string | null;
           patient_id?: string | null;
           guest_name?: string | null;
           guest_phone?: string | null;
@@ -211,6 +213,7 @@ export type Database = {
           notes?: string | null;
         };
         Update: {
+          doctor_id?: string | null;
           patient_id?: string | null;
           guest_name?: string | null;
           guest_phone?: string | null;
@@ -234,8 +237,10 @@ export type Database = {
           notes: string | null;
           deleted_at: string | null;
           created_by: string | null;
+          doctor_id: string | null;
         } & Timestamps;
         Insert: {
+          doctor_id?: string | null;
           patient_id: string;
           appointment_id?: string | null;
           visit_date?: string;
@@ -243,6 +248,7 @@ export type Database = {
           notes?: string | null;
         };
         Update: {
+          doctor_id?: string | null;
           visit_date?: string;
           reason?: string | null;
           notes?: string | null;
@@ -291,6 +297,21 @@ export type Database = {
         Relationships: [];
       };
       /** Web pública de cada consultorio (0004). */
+      clinic_invites: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          email: string;
+          display_name: string;
+          role: 'dentist' | 'assistant';
+          expires_at: string;
+          accepted_at: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       clinic_sites: {
         Row: {
           clinic_id: string;
@@ -369,6 +390,10 @@ export type Database = {
       list_patients: { Args: { page_size?: number; page?: number }; Returns: Json[] };
       delete_patient: { Args: { p_id: string }; Returns: undefined };
       agenda: { Args: { p_from: string; p_to: string }; Returns: Json[] };
+      create_invite: { Args: { p_email: string; p_name: string; p_role: string }; Returns: string };
+      revoke_invite: { Args: { p_id: string }; Returns: undefined };
+      invite_info: { Args: { p_token: string }; Returns: Json };
+      set_member: { Args: { p_user: string; p_role: string; p_active: boolean }; Returns: undefined };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       public_clinic_site: { Args: { p_slug: string }; Returns: Json };
       public_clinic_slugs: { Args: Record<PropertyKey, never>; Returns: { slug: string; updated_at: string }[] };

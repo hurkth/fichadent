@@ -6,6 +6,7 @@ Cada ítem grande necesita su propia spec en esta carpeta antes de programarse.
 ## Hecho
 
 - F-01 a F-11, F-15 y F-24: [spec 07](07-pulido-mvp.md).
+- F-22 Varios odontólogos y asistentes: [spec 08](08-varios-odontologos.md).
 - F-13 (en parte): WhatsApp con mensaje listo y editable desde Inicio y la cita.
 - F-14: estados de la cita y «Atender» → visita enlazada.
 
@@ -13,7 +14,7 @@ Cada ítem grande necesita su propia spec en esta carpeta antes de programarse.
 
 | ID | Mejora | Listo cuando | Tamaño |
 |---|---|---|---|
-| F-22 | Varios odontólogos y asistente por consultorio | Cada persona entra con su cuenta, comparten pacientes y agenda, y se sabe quién registró qué. Base: [futuro-multidoctor.md](futuro-multidoctor.md) | L |
+| F-22b | Una cuenta en varios consultorios, o cada odontólogo solo con sus pacientes | Ver límites de la [spec 08](08-varios-odontologos.md) | L |
 | F-12 | Odontograma según NTS 188 (MINSA) | FDI, azul y rojo, versión inicial con fecha que no se altera. Contrastar la norma completa antes de la spec | L |
 | F-13b | Lista «Citas de mañana» | Se recorren los recordatorios del día siguiente uno tras otro | S |
 | F-17 | Borrador automático de visita | Si se cierra la app o cae internet, lo escrito sigue ahí | M |

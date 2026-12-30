@@ -5,7 +5,7 @@ Fork de Goldent para venderlo a varios consultorios. Las specs originales de Gol
 
 ## Reglas del MVP
 
-1. **1 doctor = 1 consultorio.** Cada doctor se registra solo y ve únicamente sus pacientes. Aún no hay varios doctores por consultorio ni un doctor en dos consultorios (ver `futuro-multidoctor.md`).
+1. **Actualizado por la [spec 08](08-varios-odontologos.md): un consultorio puede tener varios odontólogos.** Regla original: 1 doctor = 1 consultorio. Cada doctor se registra solo y ve únicamente sus pacientes. Aún no hay varios doctores por consultorio ni un doctor en dos consultorios (ver `futuro-multidoctor.md`).
 2. **Prueba de 5 días.** Al vencer no se bloquea nada; el plan se activa a mano.
 3. **Historias en papel:** no hay pantalla de captura; se ofrece el servicio de digitalización por WhatsApp.
 4. **WhatsApp:** solo enlaces con mensaje prellenado. Sin recordatorios automáticos.

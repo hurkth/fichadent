@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { VisitForm } from '@/components/features/visit/visit-form';
+import { getAppointmentDoctor } from '@/lib/data/appointments';
 import { getServicesCatalog } from '@/lib/data/catalogs';
 import { getPatient, getPatientAlerts } from '@/lib/data/patients';
 import { fullName, shortName } from '@/lib/format';
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: 'Nueva visita' };
 /** F06 · Nueva visita. `?cita=` llega desde la agenda (fase 2). */
 export default async function NewVisitPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cita?: string }> }) {
   const [{ id }, { cita }] = await Promise.all([params, searchParams]);
-  const [patient, alerts, services] = await Promise.all([getPatient(id), getPatientAlerts(id), getServicesCatalog()]);
+  const [patient, alerts, services, doctorId] = await Promise.all([getPatient(id), getPatientAlerts(id), getServicesCatalog(), getAppointmentDoctor(cita)]);
   if (!patient) notFound();
 
   return (
@@ -20,6 +21,7 @@ export default async function NewVisitPage({ params, searchParams }: { params: P
         alerts={alerts}
         services={services}
         appointmentId={cita ?? null}
+        appointmentDoctorId={doctorId}
       />
     </main>
   );

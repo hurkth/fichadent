@@ -8,6 +8,8 @@ import { ConfirmDialog } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
+import { useTeam } from '@/components/shared/clinic-context';
+import { DoctorPicker } from '@/components/shared/doctor-picker';
 import { FormActions } from '@/components/shared/form-actions';
 import { MedicalAlerts } from '@/components/shared/medical-alerts';
 import { PageHeader } from '@/components/shared/page-header';
@@ -15,6 +17,7 @@ import { TreatmentItem } from '@/components/shared/treatment-item';
 import { createVisit } from '@/lib/actions/visits';
 import { VISIT_REASONS } from '@/lib/constants';
 import { formatCompactDate, formatSoles, pluralize, todayISO } from '@/lib/format';
+import { defaultDoctor } from '@/lib/team';
 import { teethLabel } from '@/lib/teeth';
 import type { DraftTreatment, Service } from '@/types/domain';
 import { TreatmentBuilder, type TreatmentBuilderHandle } from './treatment-builder';
@@ -24,12 +27,14 @@ export interface VisitFormProps {
   alerts: string[];
   services: (Pick<Service, 'id' | 'name' | 'category' | 'requires_tooth' | 'sort_order'> & { price?: number | null })[];
   appointmentId?: string | null;
+  /** Odontólogo de la cita, si viene de una. */
+  appointmentDoctorId?: string | null;
 }
 
 const FORM_ID = 'visit-form';
 
 /** F06 · Fecha, motivo y tratamientos de la visita. */
-export function VisitForm({ patient, alerts, services, appointmentId }: VisitFormProps) {
+export function VisitForm({ patient, alerts, services, appointmentId, appointmentDoctorId }: VisitFormProps) {
   const router = useRouter();
   const toast = useToast();
   const today = todayISO();
@@ -37,6 +42,8 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
   const [reason, setReason] = useState('');
   const [notes, setNotes] = useState('');
   const [items, setItems] = useState<DraftTreatment[]>([]);
+  const { team, many, me } = useTeam();
+  const [doctorId, setDoctorId] = useState<string | null>(() => defaultDoctor(team, me, appointmentDoctorId));
   const builder = useRef<TreatmentBuilderHandle>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +59,10 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (many && !doctorId) {
+      setError('Elige quién atiende la visita.');
+      return;
+    }
     // Un tratamiento elegido pero sin "Agregar" también cuenta: no se pierde al guardar (spec 07, B-02).
     const pending = builder.current?.flush() ?? null;
     if (pending === false) {
@@ -67,6 +78,7 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
       reason,
       notes,
       appointment_id: appointmentId ?? null,
+      ...(many && doctorId ? { doctor_id: doctorId } : {}),
       treatments: treatments.map(({ serviceId, teeth, wholeMouth, status, notes: n, price }) => ({ serviceId, teeth, wholeMouth, status, notes: n, price })),
     });
     setSaving(false);
@@ -130,6 +142,11 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
               ))}
             </div>
           </div>
+          {many ? (
+            <div className="md:col-span-2">
+              <DoctorPicker value={doctorId} onChange={setDoctorId} />
+            </div>
+          ) : null}
         </Card>
 
         <Card as="section" className="flex flex-col gap-3 p-5 md:px-6">

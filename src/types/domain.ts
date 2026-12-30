@@ -71,10 +71,30 @@ export type ActionResult<T = undefined> =
 export type ClinicPlan = Database['public']['Tables']['clinics']['Row']['plan'];
 
 /** Usuario logueado + su consultorio. Lo arma getSession() desde rpc('my_session'). */
+export type ClinicRole = 'owner' | 'dentist' | 'assistant';
+
+/** Persona del consultorio. `active: false` = sin acceso, pero su nombre sigue en lo que registró. */
+export interface TeamMember {
+  userId: string;
+  name: string;
+  role: ClinicRole;
+  active: boolean;
+}
+
+export interface ClinicInvite {
+  id: string;
+  email: string;
+  name: string;
+  role: 'dentist' | 'assistant';
+  expiresAt: string;
+}
+
 export interface ClinicSession {
   userId: string;
   displayName: string;
-  role: 'owner' | 'dentist' | 'assistant';
+  role: ClinicRole;
+  /** Todo el equipo del consultorio, incluido el usuario (spec 08). */
+  team: TeamMember[];
   email: string;
   /** Administrador de Fichadent: puede editar la landing (/admin/landing). */
   isPlatformAdmin?: boolean;
@@ -108,4 +128,6 @@ export interface AgendaItem {
   phone: string | null;
   record_number: string | null;
   visit_id: string | null;
+  /** Odontólogo que atiende (desde la migración 0007). */
+  doctor_id?: string | null;
 }

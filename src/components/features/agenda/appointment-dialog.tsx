@@ -10,10 +10,13 @@ import { Dialog } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
+import { useTeam } from '@/components/shared/clinic-context';
+import { DoctorPicker } from '@/components/shared/doctor-picker';
 import { PatientAvatar } from '@/components/shared/patient-identity';
 import { usePatientSearch } from '@/hooks/use-patient-search';
 import { createAppointment, updateAppointment } from '@/lib/actions/appointments';
 import { DURATIONS, durationMinutes, limaDate, limaTime } from '@/lib/agenda';
+import { defaultDoctor } from '@/lib/team';
 import { formatPhone, fullName, nameInitials } from '@/lib/format';
 import type { AppointmentFormValues } from '@/lib/schemas/appointment';
 import type { AgendaItem } from '@/types/domain';
@@ -26,7 +29,7 @@ export interface AppointmentDialogProps {
   /** Editar / reprogramar esta cita. Sin ella, crea una nueva. */
   appointment?: AgendaItem | null;
   /** Valores iniciales al crear (día/hora tocados en el calendario, paciente desde la ficha). */
-  initial?: { date?: string; time?: string; patient?: { id: string; name: string; phone: string | null } };
+  initial?: { date?: string; time?: string; patient?: { id: string; name: string; phone: string | null }; doctorId?: string | null };
   onSaved?: (id: string) => void;
 }
 
@@ -45,6 +48,8 @@ export function AppointmentDialog({ open, onClose, appointment, initial, onSaved
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const { team, many, me } = useTeam();
+  const [doctorId, setDoctorId] = useState<string | null>(null);
   const search = usePatientSearch(guestMode || patient ? '' : query);
 
   // Reinicia el formulario cada vez que se abre.
@@ -53,6 +58,7 @@ export function AppointmentDialog({ open, onClose, appointment, initial, onSaved
     setErrors({});
     setFormError(null);
     setQuery('');
+    setDoctorId(appointment ? (appointment.doctor_id ?? null) : (initial?.doctorId ?? defaultDoctor(team, me)));
     if (appointment) {
       setPatient(appointment.patient_id ? { id: appointment.patient_id, name: appointment.name, phone: appointment.phone } : null);
       setGuestMode(!appointment.patient_id);
@@ -72,6 +78,7 @@ export function AppointmentDialog({ open, onClose, appointment, initial, onSaved
       setGuestMode(false);
       setValues({ guest_name: '', guest_phone: '', date: initial?.date ?? '', time: initial?.time ?? '09:00', duration: 30, reason: '', notes: '' });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- el equipo no cambia con el formulario abierto
   }, [open, appointment, initial]);
 
   const set = <K extends keyof typeof values>(key: K, v: (typeof values)[K]) => setValues((s) => ({ ...s, [key]: v }));
@@ -94,6 +101,12 @@ export function AppointmentDialog({ open, onClose, appointment, initial, onSaved
       setErrors({ patient: 'Busca y elige un paciente, o agenda a alguien sin ficha.' });
       return;
     }
+    if (many && !doctorId) {
+      setSaving(false);
+      setErrors({ doctor: 'Elige quién atiende.' });
+      return;
+    }
+    if (many && doctorId && doctorId !== appointment?.doctor_id) input.doctor_id = doctorId;
     const res = editing ? await updateAppointment(appointment!.id, input) : await createAppointment(input);
     setSaving(false);
     if (!res.ok) {
@@ -224,6 +237,8 @@ export function AppointmentDialog({ open, onClose, appointment, initial, onSaved
             </Button>
           </div>
         )}
+
+        <DoctorPicker value={doctorId} onChange={setDoctorId} error={errors.doctor} />
 
         {/* Cuándo */}
         <div className="grid grid-cols-1 gap-4 min-[460px]:grid-cols-2">

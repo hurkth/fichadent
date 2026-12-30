@@ -7,6 +7,7 @@ export function dbErrorMessage(error: Pick<PostgrestError, 'code' | 'message'>):
   if (error.code === '23505') return 'Ese registro ya existe.';
   if (error.code === '23514' && error.message.includes('appointments_time_order')) return 'La hora de fin debe ser después del inicio.';
   if (error.code === '23514' && error.message.includes('appointments_who')) return 'Elige un paciente o escribe el nombre.';
+  if (error.message?.includes('doctor_id')) return 'Elige un odontólogo con acceso al consultorio.';
   if (error.code === '23514') return 'Hay un dato con formato no válido.';
   if (error.code === '42501') return 'No tienes permiso para hacer esto.';
   if (error.message?.toLowerCase().includes('fetch')) return 'Sin conexión con el servidor. Inténtalo otra vez.';

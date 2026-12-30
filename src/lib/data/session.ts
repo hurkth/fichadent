@@ -44,7 +44,12 @@ export const getSession = cache(async (): Promise<ClinicSession | null> => {
   // Administrador de Fichadent (edita la landing). Sin la migración 0004 → false.
   const { data: admin } = await supabase.rpc('is_platform_admin');
 
+  // Equipo. Sin la migración 0007, RLS solo devuelve al propio usuario y la app se comporta como antes.
+  const { data: members } = await supabase.from('memberships').select('user_id, display_name, role, active').order('created_at');
+  const team = (members ?? []).map((m) => ({ userId: m.user_id, name: m.display_name, role: m.role, active: m.active }));
+
   return {
+    team,
     userId: row.user_id,
     displayName: row.display_name,
     role: row.role,

@@ -23,6 +23,7 @@ export const visitSchema = z.object({
     .trim()
     .transform((v) => (v === '' ? null : v)),
   appointment_id: z.string().uuid().nullable().optional(),
+  doctor_id: z.string().uuid().optional(),
   treatments: z.array(draftTreatmentSchema),
 });
 
