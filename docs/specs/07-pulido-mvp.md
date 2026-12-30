@@ -25,6 +25,7 @@ La app se usa sobre todo en pantallas medianas en vertical y horizontal, pero **
 | F-02 | Un solo buscador que no cambia de pantalla | Escribir en el dock muestra resultados sobre la pantalla actual. En Pacientes el formulario propio solo sale en celular (o si la URL trae `?q=`) |
 | F-03 | Cabecera de la ficha | Nombre, historia, DNI y celular se leen completos desde 375 px. Los botones van en su propia fila por debajo de 1280 px |
 | F-04 | Sin desplazamiento lateral | Ficha y Nueva visita no desbordan a 375 px. Las pestañas se difuminan en el borde cuando hay más |
+| F-04b | Pantallas en vertical | En Inicio, «Ahora» y «Hoy» van apiladas por debajo de 1024 px; en la lista de pacientes los botones son íconos para que se lean nombre y DNI |
 | F-05 | «+» predecible | Un solo «+» por pantalla. Desde 1024 px dice qué hace. En la ficha en celular solo queda «Nueva visita» |
 | F-06 | Alergia con detalle | Sin detalle, la alerta dice «Alergia: falta detalle» en ficha, listas y buscador, y el formulario lo pide |
 | F-07 | Eliminar paciente | Sale de la lista; sigue en Ficha › Datos personales, con confirmación |

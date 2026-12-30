@@ -1,6 +1,6 @@
 # Fichadent · Historia clínica dental y agenda
 
-App web (tablet primero, funciona en celular) para consultorios dentales. Nace como fork de Goldent.
+App web (celular, laptop y pantallas táctiles) para consultorios dentales. Nace como fork de Goldent.
 Cada doctor se registra, prueba 5 días gratis y solo ve sus propios pacientes.
 
 **Stack:** Next.js 15 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · Supabase (`@supabase/ssr`) · react-hook-form + zod · Vitest.
@@ -23,11 +23,12 @@ Fuera del MVP: varios doctores por consultorio, cobros, recordatorios automátic
 
 ### 1. Supabase (proyecto nuevo, región São Paulo)
 
-1. SQL Editor → ejecutar en orden todos los archivos de `supabase/migrations/` (0001 a 0005).
+1. SQL Editor → ejecutar en orden todos los archivos de `supabase/migrations/` (0001 a 0006).
 2. Authentication → Providers → Email → **desactivar "Confirm email"** mientras no haya SMTP propio
    (el correo de Supabase por defecto envía muy pocos mensajes por hora). Si se deja activo, el registro muestra "Revisa tu correo".
 3. Authentication → URL Configuration → Site URL = dominio de la app (y `http://localhost:3000` en Redirect URLs).
-4. Demo: Authentication → Users → Add user `demo@fichadent.pe` (Auto confirm) → SQL Editor → `supabase/seed/demo.sql`.
+4. Authentication → Emails → Confirm signup: pegar `supabase/templates/confirm-signup.html` (asunto en la primera línea del archivo).
+5. Demo: Authentication → Users → Add user `demo@fichadent.pe` (Auto confirm) → SQL Editor → `supabase/seed/demo.sql`.
 
 ### 2. App
 
