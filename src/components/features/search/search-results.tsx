@@ -2,18 +2,8 @@ import { SearchX, UserPlus } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PatientRow } from '@/components/shared/patient-row';
-import { digits } from '@/lib/format';
+import { newPatientHref } from '@/lib/routes';
 import type { PatientCard } from '@/types/domain';
-
-/** Prellenado de "Crear paciente" según lo que se buscó (F02). */
-export function newPatientHref(q: string): string {
-  const d = digits(q);
-  const clean = q.trim();
-  if (d.length === clean.replace(/\s/g, '').length && d.length > 0) {
-    return `/pacientes/nuevo?${d.length === 8 ? 'dni' : 'celular'}=${d}`;
-  }
-  return `/pacientes/nuevo?nombre=${encodeURIComponent(clean)}`;
-}
 
 export function SearchResults({ query, results }: { query: string; results: PatientCard[] }) {
   if (results.length === 0) {

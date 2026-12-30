@@ -32,7 +32,6 @@ import { VisitForm } from "@/components/features/visit/visit-form";
 import { pendingTreatments } from "@/lib/data/visits";
 import { AgendaView } from "@/components/features/agenda/agenda-view";
 import { SignUpForm } from "@/components/features/auth/sign-up-form";
-import { DeletePatientButton } from "@/components/features/patient/delete-patient-button";
 import { ServicePricesForm } from "@/components/features/settings/service-prices-form";
 import { ClinicSiteView } from "@/components/sites/clinic-site-view";
 import { ClinicSiteForm } from "@/components/features/settings/clinic-site-form";
@@ -170,16 +169,16 @@ export default async function DevScreen({
             initialQuery={q}
             initialResults={screen === "resultados" ? fxSearchResults : []}
           >
-            <div className="flex flex-col gap-4 md:h-40 md:flex-row">
+            <div className="flex flex-col gap-4 lg:min-h-40 lg:flex-row">
               <NextAppointmentCard
                 items={todayItems}
                 alerts={next ? fxAlerts.slice(0, 1) : []}
-                className="md:w-[430px] md:shrink-0"
+                className="lg:w-[430px] lg:shrink-0"
               />
               <TodayStrip
                 items={todayItems}
                 nextId={next?.id ?? null}
-                className="md:flex-1"
+                className="lg:flex-1"
               />
             </div>
             <RecentPatients
@@ -222,7 +221,7 @@ export default async function DevScreen({
           <section className="flex-1 px-4 py-4 md:px-8 md:pt-[22px] md:pb-7">
             {content}
           </section>
-          <div className="sticky bottom-[88px] z-10 border-t border-line-card bg-surface px-4 py-3 md:hidden">
+          <div className="sticky bottom-[88px] z-30 px-4 py-2 md:hidden">
             <ButtonLink href="#" className="min-h-14 w-full text-[17px]">
               <Plus className="size-5" aria-hidden />
               Nueva visita
@@ -307,14 +306,6 @@ export default async function DevScreen({
                 key={p.id}
                 patient={p}
                 href="#"
-                extra={
-                  <DeletePatientButton
-                    patientId={p.id}
-                    name={p.first_names}
-                    redirectTo={null}
-                    compact
-                  />
-                }
               />
             ))}
             <PaperRecordsNote />

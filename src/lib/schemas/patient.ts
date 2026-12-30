@@ -28,7 +28,8 @@ export const conditionInputSchema = z.object({
 export const patientSchema = z.object({
   first_names: z.string().trim().min(1, 'Ingresa los nombres'),
   last_names: z.string().trim().min(1, 'Ingresa los apellidos'),
-  dni: dniSchema,
+  // Opcional: menores, extranjeros o alta rápida. Si se escribe, debe ser válido.
+  dni: z.union([z.string().trim().length(0).transform(() => null), dniSchema]),
   birth_date: z
     .string()
     .trim()

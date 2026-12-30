@@ -23,11 +23,11 @@ export function ContactActions({ phone, name, variant = 'full', message, showNum
   const common = {
     disabled,
     size: iconOnly ? ('icon' as const) : ('md' as const),
-    className: cn(variant === 'stretch' && 'flex-1', variant === 'round' && 'size-12'),
+    className: cn(variant === 'stretch' && 'min-w-0 flex-1 px-3', variant === 'round' && 'size-12'),
   };
 
   return (
-    <div className={cn('flex shrink-0 gap-2.5', variant === 'stretch' && 'w-full', className)}>
+    <div className={cn('flex gap-2.5', variant === 'stretch' ? 'w-full min-w-0' : 'shrink-0', className)}>
       <ButtonAnchor
         {...common}
         variant="whatsapp"

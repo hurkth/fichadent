@@ -23,7 +23,7 @@ export default function PatientLoading() {
           ))}
         </div>
       </div>
-      <div className="grid gap-5 px-4 py-5 md:grid-cols-[1.4fr_1fr] md:px-8">
+      <div className="grid grid-cols-1 gap-5 px-4 py-5 md:grid-cols-[1.4fr_1fr] md:px-8">
         <Skeleton className="h-60 rounded-[20px]" />
         <Skeleton className="h-40 rounded-[20px]" />
       </div>

@@ -24,7 +24,11 @@ describe('patientSchema (F04)', () => {
     expect(r.address).toBeNull();
   });
 
-  it('DNI y celular obligatorios con formato peruano', () => {
+  it('DNI opcional: vacío → null', () => {
+    expect(patientSchema.parse({ ...base, dni: '' }).dni).toBeNull();
+  });
+
+  it('DNI escrito y celular con formato peruano', () => {
     const r = patientSchema.safeParse({ ...base, dni: '123', phone: '812345678' });
     expect(r.success).toBe(false);
     const paths = r.error!.issues.map((i) => i.path[0]);

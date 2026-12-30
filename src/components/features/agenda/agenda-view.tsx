@@ -48,9 +48,19 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
   const wide = useIsWide();
 
   const [selectedId, setSelectedId] = useState<string | null>(initialSelected);
-  const [dialog, setDialog] = useState<Pick<AppointmentDialogProps, 'appointment' | 'initial'> | null>(
-    openNew ? { initial: { date: date >= today ? date : today, patient: openNew.patient } } : null,
-  );
+  const [dialog, setDialog] = useState<Pick<AppointmentDialogProps, 'appointment' | 'initial'> | null>(null);
+
+  // "+" del dock, Inicio o la ficha llegan como ?nueva=1. Se abre y se limpia la URL,
+  // para que refrescar no la reabra y volver a tocar "+" sí.
+  useEffect(() => {
+    if (!openNew) return;
+    setDialog({ initial: { date: date >= today ? date : today, patient: openNew.patient } });
+    const sp = new URLSearchParams(window.location.search);
+    sp.delete('nueva');
+    sp.delete('paciente');
+    window.history.replaceState(null, '', `${window.location.pathname}${sp.size ? `?${sp}` : ''}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- openNew cambia con cada navegación del servidor
+  }, [openNew]);
 
   const selected = useMemo(() => items.find((a) => a.id === selectedId) ?? null, [items, selectedId]);
 
@@ -159,7 +169,7 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
             <AppointmentDetail
               appointment={selected}
               onEdit={() => setDialog({ appointment: selected })}
-              className="max-h-[70dvh] overflow-y-auto border-0 p-0 md:p-0"
+              className="border-0 p-0 md:p-0"
             />
           ) : null}
         </Dialog>
@@ -174,16 +184,6 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
           if (!dialog?.appointment) setSelectedId(id);
         }}
       />
-
-      {/* FAB móvil */}
-      <button
-        type="button"
-        aria-label="Nueva cita"
-        onClick={() => newAt(date >= today ? date : today)}
-        className="fixed right-5 bottom-28 z-20 flex size-16 cursor-pointer items-center justify-center rounded-[20px] border-0 bg-brand-700 text-white shadow-[0_10px_24px_rgba(17,17,17,.25)] md:hidden"
-      >
-        <Plus className="size-8" aria-hidden />
-      </button>
     </main>
   );
 }

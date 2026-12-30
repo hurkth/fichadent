@@ -16,7 +16,7 @@ export interface DialogProps {
   footer?: ReactNode;
 }
 
-/** Modal sobre <dialog> nativo: foco atrapado y Escape gratis. */
+/** Modal sobre <dialog> nativo: foco atrapado y Escape gratis. Solo se desplaza el cuerpo; título y botones quedan fijos. */
 export function Dialog({ open, onClose, title, hideTitle, size = 'md', children, footer }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -36,23 +36,23 @@ export function Dialog({ open, onClose, title, hideTitle, size = 'md', children,
       }}
       aria-label={title}
       className={cn(
-        'm-auto max-h-[92dvh] rounded-[34px] border-0 bg-white/95 p-0 text-ink shadow-[0_30px_80px_rgba(20,40,60,.25)] backdrop:bg-ink/35 backdrop:backdrop-blur-sm',
+        'm-auto max-h-[92dvh] overflow-hidden rounded-[34px] border-0 bg-white/95 p-0 text-ink shadow-[0_30px_80px_rgba(20,40,60,.25)] backdrop:bg-ink/35 backdrop:backdrop-blur-sm',
         size === 'sm' && 'w-[min(440px,calc(100vw-32px))]',
         size === 'md' && 'w-[min(560px,calc(100vw-32px))]',
         size === 'full' && 'h-[92dvh] w-[min(1100px,calc(100vw-32px))] bg-ink',
       )}
     >
       {open ? (
-        <div className={cn('flex flex-col', size === 'full' ? 'h-full' : 'gap-5 p-6')}>
-          <div className={cn('flex items-center gap-3', size === 'full' && 'p-3')}>
+        <div className={cn('flex flex-col', size === 'full' ? 'h-full' : 'max-h-[92dvh] gap-5 p-5 md:p-6')}>
+          <div className={cn('flex shrink-0 items-center gap-3', size === 'full' && 'p-3')}>
             <h2 className={cn('m-0 flex-1 text-xl font-extrabold', hideTitle && 'sr-only')}>{title}</h2>
             {hideTitle ? <span className="flex-1" /> : null}
             <Button variant={size === 'full' ? 'secondary' : 'ghost'} size="icon" aria-label="Cerrar" onClick={onClose}>
               <X className="size-6" aria-hidden />
             </Button>
           </div>
-          <div className={cn(size === 'full' && 'min-h-0 flex-1')}>{children}</div>
-          {footer ? <div className="flex justify-end gap-3">{footer}</div> : null}
+          <div className={cn('min-h-0 flex-1', size !== 'full' && '-mx-1.5 overflow-y-auto px-1.5 py-1')}>{children}</div>
+          {footer ? <div className="flex shrink-0 justify-end gap-3">{footer}</div> : null}
         </div>
       ) : null}
     </dialog>

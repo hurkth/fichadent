@@ -215,7 +215,7 @@ function NewServiceCard({ categories, onCreated }: { categories: string[]; onCre
           <Input aria-label="Nombre de la nueva categoría" placeholder="Ej. Estética" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} />
         ) : null}
       </Field>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Field label="Precio" htmlFor="new-service-price" error={errors.price} hint={<span className="text-ink-muted">{requiresTooth ? 'Por pieza' : 'Por tratamiento'}</span>}>
           <Input
             id="new-service-price"

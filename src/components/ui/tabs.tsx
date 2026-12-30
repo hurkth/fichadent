@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
+import { ScrollFade } from './scroll-fade';
 
 export interface TabItem {
   id: string;
@@ -16,10 +17,10 @@ export interface LinkTabsProps {
   className?: string;
 }
 
-/** Pestañas como enlaces (estado en la URL). Scroll horizontal en móvil. */
+/** Pestañas como enlaces (estado en la URL). En móvil se desplazan, con borde difuminado si hay más. */
 export function LinkTabs({ tabs, value, hrefFor, label, className }: LinkTabsProps) {
   return (
-    <nav aria-label={label} className={cn('mb-2 flex max-w-full gap-1 self-start overflow-x-auto rounded-full bg-fill p-1 whitespace-nowrap [scrollbar-width:none]', className)}>
+    <ScrollFade label={label} active={value} className={cn('mb-2 flex max-w-full gap-1 self-start overflow-x-auto rounded-full bg-fill p-1 whitespace-nowrap [scrollbar-width:none]', className)}>
       {tabs.map((t) => {
         const on = t.id === value;
         return (
@@ -46,6 +47,6 @@ export function LinkTabs({ tabs, value, hrefFor, label, className }: LinkTabsPro
           </Link>
         );
       })}
-    </nav>
+    </ScrollFade>
   );
 }

@@ -22,7 +22,7 @@ export function ConditionsTab({ patientId, conditions }: { patientId: string; co
           Editar
         </ButtonLink>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {conditions.map((c) => (
           <div
             key={c.conditionId}

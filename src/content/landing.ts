@@ -79,7 +79,7 @@ export const PLANS: Plan[] = [
 export const FAQS: { q: string; a: string }[] = [
   {
     q: '¿Tengo que instalar algo?',
-    a: 'No. Fichadent funciona en el navegador de tu tablet, celular o laptop. Entras con tu correo y contraseña, y puedes agregarlo a la pantalla de inicio como una app.',
+    a: 'No. Fichadent funciona en el navegador de tu celular, laptop o cualquier otro equipo. Entras con tu correo y contraseña, y puedes agregarlo a la pantalla de inicio como una app.',
   },
   {
     q: '¿Quién puede ver a mis pacientes?',
@@ -127,7 +127,7 @@ export const DEFAULT_LANDING: LandingContent = {
     eyebrow: 'Hecho en Perú para odontólogos independientes',
     titleStart: 'Software dental para tu consultorio:',
     titleHighlight: 'historia clínica y agenda',
-    titleEnd: 'en tu tablet.',
+    titleEnd: 'en cualquier dispositivo.',
     subtitle:
       'Encuentra a cualquier paciente en segundos por nombre, DNI o celular. Mira sus alertas médicas, registra la visita y escríbele por WhatsApp con un toque.',
     primaryCta: 'Prueba gratis 5 días',

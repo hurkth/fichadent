@@ -39,7 +39,7 @@ export function TodayStrip({ items, nextId, className }: { items: AgendaItem[]; 
             const past = a.status === 'done' || a.status === 'no_show';
             const isNext = a.id === nextId;
             return (
-              <li key={a.id} className="shrink-0 md:min-w-0">
+              <li key={a.id} className="relative shrink-0 md:min-w-0">
                 <Link
                   href={`/agenda?cita=${a.id}`}
                   className={cn(
@@ -53,7 +53,7 @@ export function TodayStrip({ items, nextId, className }: { items: AgendaItem[]; 
                   <span className={cn('min-w-0 flex-1 truncate text-[13.5px] font-medium', a.status === 'no_show' && 'line-through')}>
                     {a.name.split(' ').slice(0, 2).join(' ')}
                   </span>
-                  <span className="text-[11px] font-bold whitespace-nowrap" style={{ color: DOT[a.status] }}>
+                  <span className="text-[11px] font-bold whitespace-nowrap min-[1024px]:max-[1150px]:sr-only" style={{ color: DOT[a.status] }}>
                     {st.label}
                   </span>
                 </Link>

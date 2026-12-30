@@ -47,7 +47,7 @@ export function UserMenu({ size = 'md', placement = 'down' }: { size?: 'sm' | 'm
       {open ? (
         <div
           className={cn(
-            'glass-float absolute z-50 w-64 rounded-[24px] p-2',
+            'glass-float absolute z-50 w-64 rounded-[24px] bg-white p-2',
             placement === 'up' ? 'right-0 bottom-[64px]' : 'top-[56px] right-0',
           )}
         >

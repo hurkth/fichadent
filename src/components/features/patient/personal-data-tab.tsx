@@ -37,7 +37,7 @@ export function PersonalDataTab({ patient, fromPaper }: { patient: Patient; from
             Editar
           </ButtonLink>
         </div>
-        <dl className="m-0 grid gap-x-8 sm:grid-cols-2">
+        <dl className="m-0 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
           {rows.map(([label, value]) => (
             <div key={label} className="flex flex-col gap-1 border-t border-line-soft py-3.5">
               <dt className="text-[13px] font-bold tracking-[.04em] text-ink-muted uppercase">{label}</dt>

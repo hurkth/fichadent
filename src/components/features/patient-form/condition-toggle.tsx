@@ -42,6 +42,7 @@ export function ConditionToggle({ code, label, active, detail, onActiveChange, o
         />
       </div>
       {active ? (
+        <>
         <Input
           ref={inputRef}
           aria-label={`Detalle: ${label}`}
@@ -50,6 +51,10 @@ export function ConditionToggle({ code, label, active, detail, onActiveChange, o
           onChange={(e) => onDetailChange(e.target.value)}
           className="mb-1.5"
         />
+        {code === 'allergy' && !detail.trim() ? (
+          <span className="pb-1.5 text-[13px] font-bold text-alert">Escribe a qué es alérgico: se verá en la alerta de la ficha.</span>
+        ) : null}
+        </>
       ) : null}
     </div>
   );

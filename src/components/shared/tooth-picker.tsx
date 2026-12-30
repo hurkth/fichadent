@@ -38,7 +38,7 @@ export function ToothPicker({ value, onChange, wholeMouth, onWholeMouthChange, e
         aria-label={`Pieza ${tooth}`}
         onClick={() => toggle(tooth)}
         className={cn(
-          'tabular size-10 shrink-0 cursor-pointer rounded-[10px] border-[1.5px] text-sm font-extrabold sm:size-11 lg:size-[52px] lg:rounded-xl lg:text-base',
+          'tabular h-12 min-w-0 cursor-pointer rounded-[10px] border-[1.5px] p-0 text-sm font-extrabold lg:h-[52px] lg:rounded-xl lg:text-base',
           on ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-surface text-ink',
         )}
       >
@@ -46,6 +46,16 @@ export function ToothPicker({ value, onChange, wholeMouth, onWholeMouthChange, e
       </button>
     );
   };
+
+  /** Media arcada. En móvil va en su propia fila para que las piezas quepan sin desplazar de lado. */
+  const half = (teeth: string[], label: string) => (
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="text-xs font-bold text-ink-muted md:hidden">{label}</span>
+      <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${teeth.length}, minmax(0, 1fr))` }}>
+        {teeth.map(toothButton)}
+      </div>
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -64,12 +74,12 @@ export function ToothPicker({ value, onChange, wholeMouth, onWholeMouthChange, e
         />
       </div>
 
-      <div className={cn('flex flex-col items-center gap-2 overflow-x-auto rounded-2xl bg-bg px-2.5 py-3.5', wholeMouth && 'opacity-50')}>
+      <div className={cn('-mx-2.5 flex flex-col gap-3 rounded-2xl bg-bg px-2 py-3.5 md:mx-0 md:gap-2 md:px-2.5', wholeMouth && 'opacity-50')}>
         {arches.map((arch) => (
-          <div key={arch.label} role="group" aria-label={`Arcada ${arch.label.toLowerCase()}`} className="flex items-center gap-1.5 lg:gap-2.5">
-            <div className="flex gap-1 lg:gap-[5px]">{arch.right.map(toothButton)}</div>
-            <span aria-hidden className="h-10 w-0.5 shrink-0 rounded-[1px] bg-brand-500" />
-            <div className="flex gap-1 lg:gap-[5px]">{arch.left.map(toothButton)}</div>
+          <div key={arch.label} role="group" aria-label={`Arcada ${arch.label.toLowerCase()}`} className="flex flex-col gap-3 md:flex-row md:items-center md:gap-2">
+            {half(arch.right, `${arch.label} derecha`)}
+            <span aria-hidden className="hidden h-10 w-0.5 shrink-0 rounded-[1px] bg-brand-500 md:block" />
+            {half(arch.left, `${arch.label} izquierda`)}
           </div>
         ))}
       </div>

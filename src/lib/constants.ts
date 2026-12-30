@@ -16,6 +16,9 @@ export const APPOINTMENT_STATUS: Record<AppointmentStatus, { label: string; clas
   no_show: { label: 'No asistió', className: 'bg-ap-noshow-bg text-ap-noshow-fg', dot: 'bg-warn' },
 };
 
+/** Servicios que Nueva visita muestra primero (por nombre del catálogo). El resto, en "Ver todos". */
+export const QUICK_SERVICES = ['Consulta / evaluación', 'Resina simple', 'Exodoncia', 'Profilaxis', 'Endodoncia unirradicular', 'Ortodoncia mensualidad'];
+
 export const VISIT_REASONS = ['Dolor', 'Control', 'Limpieza', 'Urgencia', 'Estética'] as const;
 
 export const MARITAL_STATUS: { value: MaritalStatus; label: string }[] = [

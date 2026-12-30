@@ -124,7 +124,7 @@ export function AppointmentDialog({ open, onClose, appointment, initial, onSaved
         </>
       }
     >
-      <div className="flex max-h-[62dvh] flex-col gap-5 overflow-y-auto pr-1">
+      <div className="flex flex-col gap-5">
         {formError ? (
           <p role="alert" className="m-0 rounded-[14px] bg-alert-50 px-4 py-3 text-[15px] font-bold text-alert">
             {formError}
@@ -226,7 +226,7 @@ export function AppointmentDialog({ open, onClose, appointment, initial, onSaved
         )}
 
         {/* Cuándo */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 min-[460px]:grid-cols-2">
           <Field label="Fecha" htmlFor="date" required error={errors.date}>
             <Input id="date" type="date" className="tabular" value={values.date} onChange={(e) => set('date', e.target.value)} invalid={!!errors.date} />
           </Field>

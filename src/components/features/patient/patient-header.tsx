@@ -44,18 +44,20 @@ export function PatientHeader({ patient, alerts, tab }: PatientHeaderProps) {
         </Link>
       </div>
 
-      <div className="flex items-center gap-3 md:gap-[18px]">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-[18px]">
         <PatientAvatar patient={patient} size="hero" />
         <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1.5">
           <h1 className="m-0 text-[26px] leading-[1.05] font-extrabold tracking-[-0.045em] md:text-[38px]">{name}</h1>
           <PatientIdentity patient={identity} layout="header" include={{ phone: true }} className="hidden md:flex" />
-          <PatientIdentity patient={identity} include={{ phone: false }} className="text-[13px] md:hidden" />
+          <PatientIdentity patient={identity} className="text-[13px] md:hidden" />
+        </div>
         </div>
         <div className="hidden shrink-0 gap-2.5 md:flex">
           <ContactActions phone={patient.phone} name={name} />
           <ButtonLink href={`/agenda?nueva=1&paciente=${patient.id}`} variant="secondary" aria-label="Agendar cita">
             <CalendarPlus className="size-5" aria-hidden />
-            <span className="hidden lg:inline">Agendar</span>
+            Agendar
           </ButtonLink>
           <ButtonLink href={`${base}/visitas/nueva`}>
             <Plus className="size-5" aria-hidden />
@@ -68,7 +70,7 @@ export function PatientHeader({ patient, alerts, tab }: PatientHeaderProps) {
       </div>
 
       <div className="flex gap-2.5 md:hidden">
-        <ContactActions phone={patient.phone} name={name} variant="stretch" showNumber className="flex-1" />
+        <ContactActions phone={patient.phone} name={name} variant="stretch" className="flex-1" />
         <ButtonLink href={`/agenda?nueva=1&paciente=${patient.id}`} variant="secondary" size="icon" aria-label="Agendar cita">
           <CalendarPlus className="size-5" aria-hidden />
         </ButtonLink>

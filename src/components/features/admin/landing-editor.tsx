@@ -68,7 +68,7 @@ export function LandingEditor({ initial }: { initial: LandingContent }) {
         <Field label="Etiqueta superior" htmlFor="h-eyebrow" error={err('hero.eyebrow')}>
           <Input id="h-eyebrow" value={c.hero.eyebrow} onChange={(e) => set('hero', { ...c.hero, eyebrow: e.target.value })} />
         </Field>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Field label="Título · inicio" htmlFor="h-t1" error={err('hero.titleStart')}>
             <Input id="h-t1" value={c.hero.titleStart} onChange={(e) => set('hero', { ...c.hero, titleStart: e.target.value })} />
           </Field>
@@ -82,7 +82,7 @@ export function LandingEditor({ initial }: { initial: LandingContent }) {
         <Field label="Bajada" htmlFor="h-sub" error={err('hero.subtitle')}>
           <Textarea id="h-sub" rows={3} value={c.hero.subtitle} onChange={(e) => set('hero', { ...c.hero, subtitle: e.target.value })} />
         </Field>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Botón principal" htmlFor="h-cta1" error={err('hero.primaryCta')}>
             <Input id="h-cta1" value={c.hero.primaryCta} onChange={(e) => set('hero', { ...c.hero, primaryCta: e.target.value })} />
           </Field>
@@ -96,7 +96,7 @@ export function LandingEditor({ initial }: { initial: LandingContent }) {
       </Section>
 
       <Section title="Precios" hint="Deja el precio vacío para mostrar «Consúltanos» (y no publicarlo en Google).">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Título" htmlFor="p-title" error={err('plansTitle')}>
             <Input id="p-title" value={c.plansTitle} onChange={(e) => set('plansTitle', e.target.value)} />
           </Field>
@@ -108,7 +108,7 @@ export function LandingEditor({ initial }: { initial: LandingContent }) {
           const upd = (patch: Partial<typeof p>) => set('plans', c.plans.map((x, j) => (j === i ? { ...x, ...patch } : x)));
           return (
             <div key={p.id} className="flex flex-col gap-4 rounded-[22px] bg-white/60 p-4">
-              <div className="grid gap-4 md:grid-cols-[1fr_180px]">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_180px]">
                 <Field label="Plan" htmlFor={`pl-name-${i}`} error={err(`plans.${i}.name`)}>
                   <Input id={`pl-name-${i}`} value={p.name} onChange={(e) => upd({ name: e.target.value })} />
                 </Field>
@@ -192,7 +192,7 @@ export function LandingEditor({ initial }: { initial: LandingContent }) {
       </Section>
 
       <Section title="Cierre">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Título" htmlFor="f-t1" error={err('finalCta.titleStart')}>
             <Input id="f-t1" value={c.finalCta.titleStart} onChange={(e) => set('finalCta', { ...c.finalCta, titleStart: e.target.value })} />
           </Field>

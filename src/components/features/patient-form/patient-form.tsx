@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ChipGroup } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/dialog';
@@ -70,6 +72,12 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
     },
   });
 
+  // En alta rápida los datos opcionales van plegados; al editar o con datos, abiertos.
+  const [more, setMore] = useState(
+    mode === 'edit' || !!(defaultValues?.email || defaultValues?.address || defaultValues?.occupation || defaultValues?.legacy_record_number || defaultValues?.marital_status),
+  );
+  const moreOpen = more || !!errors.email;
+
   const onDuplicateChange = useCallback((m: DuplicateMatch | null) => setDuplicate(m), []);
 
   const values = watch();
@@ -104,7 +112,6 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
       <PageHeader
         title={mode === 'create' ? 'Nuevo paciente' : 'Editar paciente'}
         subtitle={recordLabel}
-        actions={<FormActions form={FORM_ID} onCancel={cancel} submitLabel="Guardar paciente" submitting={isSubmitting} disabled={!!duplicate} className="hidden md:flex" />}
       />
 
       <form id={FORM_ID} onSubmit={onSubmit} noValidate className="flex flex-col gap-5 px-4 py-5 md:px-8 md:pt-6 md:pb-8">
@@ -116,36 +123,12 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
 
         <Card as="section" className="flex flex-col gap-5 p-5 md:px-[26px] md:py-6">
           <h2 className="m-0 text-xl font-extrabold">Datos personales</h2>
-          <div className="grid gap-x-4 gap-y-[18px] sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-[18px] sm:grid-cols-2">
             <Field label="Nombres" required htmlFor="first_names" error={errors.first_names?.message}>
               <Input id="first_names" autoCapitalize="words" autoComplete="off" invalid={!!errors.first_names} {...register('first_names')} />
             </Field>
             <Field label="Apellidos" required htmlFor="last_names" error={errors.last_names?.message}>
               <Input id="last_names" autoCapitalize="words" autoComplete="off" invalid={!!errors.last_names} {...register('last_names')} />
-            </Field>
-            <Field
-              label="DNI"
-              required
-              htmlFor="dni"
-              error={errors.dni?.message}
-              hint={<DuplicateDniNotice dni={values.dni ?? ''} excludeId={patientId} onDuplicateChange={onDuplicateChange} />}
-            >
-              <Input id="dni" inputMode="numeric" maxLength={8} className="tabular" invalid={!!errors.dni || !!duplicate} {...register('dni')} />
-            </Field>
-            <Field label="Fecha de nacimiento" htmlFor="birth_date" error={errors.birth_date?.message}>
-              <Input
-                id="birth_date"
-                type="date"
-                max={todayISO()}
-                className="tabular"
-                invalid={!!errors.birth_date}
-                suffix={
-                  age !== null ? (
-                    <span className="flex min-h-9 items-center rounded-[10px] bg-surface-2 px-3 text-sm font-bold text-ink-muted">{age} años</span>
-                  ) : null
-                }
-                {...register('birth_date')}
-              />
             </Field>
             <Field label="Celular" required htmlFor="phone" error={errors.phone?.message}>
               <Controller
@@ -167,6 +150,36 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
                 )}
               />
             </Field>
+            <Field
+              label="DNI · opcional"
+              htmlFor="dni"
+              error={errors.dni?.message}
+              hint={<DuplicateDniNotice dni={values.dni ?? ''} excludeId={patientId} onDuplicateChange={onDuplicateChange} />}
+            >
+              <Input id="dni" inputMode="numeric" maxLength={8} className="tabular" invalid={!!errors.dni || !!duplicate} {...register('dni')} />
+            </Field>
+            <Field label="Fecha de nacimiento" htmlFor="birth_date" error={errors.birth_date?.message}>
+              <Input
+                id="birth_date"
+                type="date"
+                max={todayISO()}
+                className="tabular"
+                invalid={!!errors.birth_date}
+                suffix={
+                  age !== null ? (
+                    <span className="flex min-h-9 items-center rounded-[10px] bg-surface-2 px-3 text-sm font-bold text-ink-muted">{age} años</span>
+                  ) : null
+                }
+                {...register('birth_date')}
+              />
+            </Field>
+          </div>
+          <Button variant="ghost" size="sm" className="-ml-3 self-start px-3 text-left whitespace-normal" aria-expanded={moreOpen} aria-controls="more-data" onClick={() => setMore(!moreOpen)}>
+            {moreOpen ? <ChevronUp className="size-5" aria-hidden /> : <ChevronDown className="size-5" aria-hidden />}
+            Más datos (correo, domicilio, ocupación…)
+          </Button>
+          <div id="more-data" hidden={!moreOpen}>
+          <div className="grid grid-cols-1 gap-x-4 gap-y-[18px] sm:grid-cols-2">
             <Field label="Correo · opcional" htmlFor="email" error={errors.email?.message}>
               <Input id="email" type="email" placeholder="nombre@gmail.com" invalid={!!errors.email} {...register('email')} />
             </Field>
@@ -180,7 +193,7 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
               <Input id="legacy_record_number" placeholder="Ej. H-0128" {...register('legacy_record_number')} />
             </Field>
           </div>
-          <div className="flex flex-col gap-2.5">
+          <div className="mt-5 flex flex-col gap-2.5">
             <span className="field-label">Estado civil</span>
             <Controller
               control={control}
@@ -189,6 +202,7 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
                 <ChipGroup label="Estado civil" options={MARITAL_STATUS} value={field.value} onChange={field.onChange} size="lg" allowEmpty />
               )}
             />
+          </div>
           </div>
         </Card>
 
@@ -219,7 +233,7 @@ export function PatientForm({ mode, patientId, recordLabel, conditions, defaultV
           ))}
         </Card>
 
-        <FormActions onCancel={cancel} submitLabel="Guardar paciente" submitting={isSubmitting} disabled={!!duplicate} size="lg" className="md:justify-end" />
+        <FormActions onCancel={cancel} submitLabel="Guardar paciente" submitting={isSubmitting} disabled={!!duplicate} size="lg" sticky className="md:justify-end" />
       </form>
 
       <ConfirmDialog

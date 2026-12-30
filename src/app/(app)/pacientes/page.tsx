@@ -6,14 +6,12 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
 import { PaperRecordsNote } from '@/components/shared/paper-records-note';
 import { PatientRow } from '@/components/shared/patient-row';
-import { DeletePatientButton } from '@/components/features/patient/delete-patient-button';
 import { PATIENTS_PAGE_SIZE, listPatients, searchPatients } from '@/lib/data/patients';
 import { cn } from '@/lib/cn';
-import { fullName } from '@/lib/format';
 
 export const metadata: Metadata = { title: 'Pacientes' };
 
-/** Lista de pacientes: ver, editar (en la ficha), eliminar. Filtro por nombre, DNI o celular. */
+/** Lista de pacientes: ver, crear y buscar. Editar y eliminar están en la ficha. Filtro por nombre, DNI o celular. */
 export default async function PatientsPage({ searchParams }: { searchParams: Promise<{ page?: string; q?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q ?? '').trim();
@@ -35,7 +33,8 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
           </ButtonLink>
         }
       >
-        <form action="/pacientes" className="mt-2 flex gap-2.5" role="search">
+        {/* Desde 768 px se busca en el dock; con ?q= se mantiene para poder volver a la lista. */}
+        <form action="/pacientes" className={cn('mt-2 flex gap-2.5', !q && 'md:hidden')} role="search">
           <label className="flex h-14 min-w-0 flex-1 items-center gap-3 rounded-[14px] border-[1.5px] border-line bg-surface px-4 focus-within:border-brand-700 focus-within:ring-4 focus-within:ring-brand-500/20">
             <Search className="size-5 shrink-0 text-ink-muted" aria-hidden />
             <span className="sr-only">Buscar paciente</span>
@@ -90,12 +89,7 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
           )
         ) : (
           patients.map((p) => (
-            <PatientRow
-              key={p.id}
-              patient={p}
-              href={`/pacientes/${p.id}`}
-              extra={<DeletePatientButton patientId={p.id} name={fullName(p)} redirectTo={null} compact />}
-            />
+            <PatientRow key={p.id} patient={p} href={`/pacientes/${p.id}`} />
           ))
         )}
 

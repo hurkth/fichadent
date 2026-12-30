@@ -96,7 +96,7 @@ export function ClinicSiteView({ site }: { site: PublicSite }) {
           </div>
         </section>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {site.address || site.maps_url ? (
             <section aria-label="Dirección" className="glass flex flex-col gap-2 rounded-[32px] p-6">
               <h2 className="m-0 flex items-center gap-2 text-lg font-extrabold">
@@ -136,7 +136,7 @@ export function ClinicSiteView({ site }: { site: PublicSite }) {
             <h2 id="services-title" className="m-0 text-[clamp(30px,4vw,48px)] font-extrabold tracking-[-0.045em]">
               Tratamientos{site.show_prices ? ' y precios' : ''}
             </h2>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {[...categories.entries()].map(([category, items]) => (
                 <section key={category} aria-label={category} className="glass-soft rounded-[32px] p-5">
                   <h3 className="m-0 mb-2 text-[13px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">{category}</h3>

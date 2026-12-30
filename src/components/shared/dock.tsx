@@ -1,37 +1,34 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import { ClinicLogo } from '@/components/ui/logo';
 import { cn } from '@/lib/cn';
+import { usePatientSearch } from '@/hooks/use-patient-search';
+import { isFormRoute, newAppointmentHref, plusAction } from '@/lib/routes';
 import { useClinic } from './clinic-context';
 import { NAV_ITEMS } from './nav-items';
+import { PatientResults, ResultsPanel } from './patient-results';
 import { UserMenu } from './user-menu';
 
-/** Botón "+" según la pantalla: nuevo paciente, nueva cita o nueva visita. */
-function plusAction(path: string): { href: string; label: string } {
-  const visit = path.match(/^\/pacientes\/([0-9a-f-]{36})(?:\/|$)/);
-  if (visit && !path.includes('/visitas/') && !path.endsWith('/editar')) return { href: `/pacientes/${visit[1]}/visitas/nueva`, label: 'Nueva visita' };
-  if (path.startsWith('/agenda')) return { href: '/agenda?nueva=1', label: 'Nueva cita' };
-  return { href: '/pacientes/nuevo', label: 'Nuevo paciente' };
-}
-
 /**
- * Buscador del dock. En /inicio escribe en ?q= (lo lee HomeSearch y muestra resultados flotantes);
- * en el resto de pantallas lleva a /inicio?q=.
+ * Buscador del dock. En /inicio escribe en ?q= (lo lee HomeSearch, y "atrás" conserva los resultados);
+ * en el resto muestra los resultados sobre la pantalla actual, sin salir de ella (spec 07, F-02).
  */
 function DockSearch() {
   const path = usePathname();
   const params = useSearchParams();
-  const router = useRouter();
   const onHome = path === '/inicio';
   const urlQ = onHome ? (params.get('q') ?? '') : '';
   const [q, setQ] = useState(urlQ);
   const ref = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setQ(urlQ), [urlQ]);
+  const search = usePatientSearch(onHome ? '' : q);
+
+  // Al cambiar de pantalla (ej. abrir un resultado) el buscador vuelve a cero.
+  useEffect(() => setQ(urlQ), [urlQ, path]);
 
   const change = (value: string) => {
     setQ(value);
@@ -40,12 +37,16 @@ function DockSearch() {
       if (value.trim()) url.searchParams.set('q', value);
       else url.searchParams.delete('q');
       window.history.replaceState(null, '', url);
-    } else if (value.trim()) {
-      router.push(`/inicio?q=${encodeURIComponent(value)}`);
     }
   };
 
   return (
+    <>
+    {!onHome && q.trim().length >= 2 ? (
+      <ResultsPanel>
+        <PatientResults q={q} search={search} />
+      </ResultsPanel>
+    ) : null}
     <label className="glass-float flex h-[68px] min-w-0 flex-1 items-center gap-3 rounded-full pr-2.5 pl-6 text-ink-muted">
       <Search className="size-[22px] shrink-0" strokeWidth={2.2} aria-hidden />
       <input
@@ -75,16 +76,42 @@ function DockSearch() {
         </button>
       ) : null}
     </label>
+    </>
   );
+}
+
+/** El "+". En Agenda conserva la vista y la fecha que se están viendo. */
+function PlusLink({ className, children }: { className: string; children: ReactNode }) {
+  const path = usePathname();
+  const params = useSearchParams();
+  const { href, label } = plusAction(path);
+  return (
+    <Link href={path.startsWith('/agenda') ? newAppointmentHref(params) : href} scroll={false} aria-label={label} title={label} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+/** Difumina el contenido que pasa por detrás del dock. */
+function DockFade() {
+  return <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-28 bg-linear-to-t from-[#eceef0] via-[#eceef0]/85 to-transparent" />;
+}
+
+/** Espacio inferior del contenido: solo donde hay dock. */
+export function DockSpace({ children }: { children: ReactNode }) {
+  const form = isFormRoute(usePathname());
+  return <div className={cn('flex min-w-0 flex-1 flex-col', form ? 'pb-4' : 'pb-[112px] md:pb-[124px]')}>{children}</div>;
 }
 
 /** Tablet (≥ 768 px): dock flotante abajo — logo, pestañas y cuenta · buscador · "+". */
 export function Dock() {
   const path = usePathname();
   const { clinic } = useClinic();
-  const plus = plusAction(path);
+  if (isFormRoute(path)) return null;
 
   return (
+    <>
+    <DockFade />
     <div className="fixed inset-x-10 bottom-5 z-40 hidden h-[68px] items-center gap-3 md:flex">
       <nav aria-label="Principal" className="glass-float flex h-[68px] shrink-0 items-center gap-0.5 rounded-full p-1.5">
         <Link href="/inicio" aria-label={`${clinic.name}, ir al inicio`} className="mr-1 flex no-underline">
@@ -114,22 +141,22 @@ export function Dock() {
       <Suspense fallback={<div className="glass-float h-[68px] flex-1 rounded-full" />}>
         <DockSearch />
       </Suspense>
-      <Link
-        href={plus.href}
-        aria-label={plus.label}
-        title={plus.label}
-        className="btn-glow flex size-[68px] shrink-0 items-center justify-center rounded-full bg-brand-700 text-white no-underline hover:bg-brand-900"
-      >
-        <Plus className="size-7" strokeWidth={2.4} aria-hidden />
-      </Link>
+      <Suspense fallback={null}>
+        <PlusLink className="btn-glow flex size-[68px] shrink-0 items-center justify-center gap-2 rounded-full bg-brand-700 text-base font-bold whitespace-nowrap text-white no-underline hover:bg-brand-900 lg:w-auto lg:px-6">
+          <Plus className="size-7 lg:size-6" strokeWidth={2.4} aria-hidden />
+          <span className="hidden lg:inline">{plusAction(path).label}</span>
+        </PlusLink>
+      </Suspense>
     </div>
+    </>
   );
 }
 
-/** Móvil (< 768 px): barra de vidrio flotante con 3 pestañas + "+". */
+/** Móvil (< 768 px): barra de vidrio flotante con 3 pestañas + "+". En la ficha, "Nueva visita" ya es un botón propio. */
 export function MobileDock() {
   const path = usePathname();
-  const plus = plusAction(path);
+  if (isFormRoute(path)) return null;
+  const onPatient = plusAction(path).label === 'Nueva visita';
   return (
     <div className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex h-16 items-center gap-2.5 md:hidden">
       <nav aria-label="Principal" className="glass-float flex h-16 flex-1 items-center rounded-full p-1.5">
@@ -151,9 +178,13 @@ export function MobileDock() {
           );
         })}
       </nav>
-      <Link href={plus.href} aria-label={plus.label} className="btn-glow flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white no-underline">
-        <Plus className="size-7" strokeWidth={2.4} aria-hidden />
-      </Link>
+      {onPatient ? null : (
+        <Suspense fallback={null}>
+          <PlusLink className="btn-glow flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white no-underline">
+            <Plus className="size-7" strokeWidth={2.4} aria-hidden />
+          </PlusLink>
+        </Suspense>
+      )}
     </div>
   );
 }

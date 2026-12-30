@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/dialog';
@@ -17,7 +17,7 @@ import { VISIT_REASONS } from '@/lib/constants';
 import { formatCompactDate, formatSoles, pluralize, todayISO } from '@/lib/format';
 import { teethLabel } from '@/lib/teeth';
 import type { DraftTreatment, Service } from '@/types/domain';
-import { TreatmentBuilder } from './treatment-builder';
+import { TreatmentBuilder, type TreatmentBuilderHandle } from './treatment-builder';
 
 export interface VisitFormProps {
   patient: { id: string; name: string; shortName: string; record_number: string };
@@ -37,6 +37,7 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
   const [reason, setReason] = useState('');
   const [notes, setNotes] = useState('');
   const [items, setItems] = useState<DraftTreatment[]>([]);
+  const builder = useRef<TreatmentBuilderHandle>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -51,6 +52,14 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Un tratamiento elegido pero sin "Agregar" también cuenta: no se pierde al guardar (spec 07, B-02).
+    const pending = builder.current?.flush() ?? null;
+    if (pending === false) {
+      setError('Falta completar el tratamiento que estás agregando. Complétalo o toca «Descartar».');
+      return;
+    }
+    const treatments = pending ? [...items, pending] : items;
+    if (pending) setItems(treatments);
     setSaving(true);
     setError(null);
     const res = await createVisit(patient.id, {
@@ -58,7 +67,7 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
       reason,
       notes,
       appointment_id: appointmentId ?? null,
-      treatments: items.map(({ serviceId, teeth, wholeMouth, status, notes: n }) => ({ serviceId, teeth, wholeMouth, status, notes: n })),
+      treatments: treatments.map(({ serviceId, teeth, wholeMouth, status, notes: n, price }) => ({ serviceId, teeth, wholeMouth, status, notes: n, price })),
     });
     setSaving(false);
     if (!res.ok) {
@@ -74,14 +83,13 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
     router.refresh();
   };
 
-  const cancel = () => (dirty ? setConfirmCancel(true) : router.push(back));
+  const cancel = () => (dirty || builder.current?.hasDraft() ? setConfirmCancel(true) : router.push(back));
 
   return (
     <>
       <PageHeader
         back={{ href: back, label: `${patient.name} · ${patient.record_number}` }}
         title="Nueva visita"
-        actions={<FormActions form={FORM_ID} onCancel={cancel} submitLabel="Guardar visita" submitting={saving} className="hidden md:flex" />}
       >
         <MedicalAlerts alerts={alerts} size="sm" />
       </PageHeader>
@@ -93,7 +101,7 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
           </p>
         ) : null}
 
-        <Card as="section" className="grid gap-6 p-5 md:grid-cols-[280px_minmax(0,1fr)] md:px-6 md:py-[22px]">
+        <Card as="section" className="grid grid-cols-1 gap-6 p-5 md:grid-cols-[280px_minmax(0,1fr)] md:px-6 md:py-[22px]">
           <Field label="Fecha" htmlFor="visit-date">
             <Input
               id="visit-date"
@@ -140,7 +148,7 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
               />
             ))
           ) : (
-            <p className="m-0 text-[15px] font-semibold text-ink-muted">Aún no agregas tratamientos. Elige uno abajo.</p>
+            <p className="m-0 text-[15px] font-semibold text-ink-muted">Aún no agregas tratamientos. Elige un servicio abajo.</p>
           )}
           {priced.length ? (
             <div className="flex items-center justify-between border-t border-line-soft pt-3">
@@ -153,7 +161,7 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
           ) : null}
         </Card>
 
-        <TreatmentBuilder services={services} onAdd={(t) => setItems((list) => [...list, t])} />
+        <TreatmentBuilder ref={builder} services={services} onAdd={(t) => setItems((list) => [...list, t])} />
 
         <Card as="section" className="flex flex-col gap-2 p-5 md:px-6">
           <label htmlFor="visit-notes" className="field-label">
@@ -162,7 +170,7 @@ export function VisitForm({ patient, alerts, services, appointmentId }: VisitFor
           <Textarea id="visit-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Indicaciones, próximos pasos…" />
         </Card>
 
-        <FormActions onCancel={cancel} submitLabel="Guardar visita" submitting={saving} size="lg" className="md:justify-end" />
+        <FormActions onCancel={cancel} submitLabel="Guardar visita" submitting={saving} size="lg" sticky className="md:justify-end" />
       </form>
 
       <ConfirmDialog

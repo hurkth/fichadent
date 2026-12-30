@@ -59,7 +59,7 @@ export default async function PatientPage({ params, searchParams }: Props) {
     <main className="flex flex-1 flex-col">
       <PatientHeader patient={patient} alerts={alerts} tab={tab} />
       <section className="flex-1 px-4 py-4 md:px-8 md:pt-[22px] md:pb-7">{content}</section>
-      <div className="sticky bottom-[88px] z-10 border-t border-line-card bg-surface px-4 py-3 md:hidden">
+      <div className="sticky bottom-[88px] z-30 px-4 py-2 md:hidden">
         <ButtonLink href={`/pacientes/${id}/visitas/nueva`} className="min-h-14 w-full text-[17px]">
           <Plus className="size-5" aria-hidden />
           Nueva visita
