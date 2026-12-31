@@ -29,7 +29,7 @@ Se aplica en la base (RLS, triggers y funciones), no solo en la pantalla.
 
 - `visits.doctor_id` y `appointments.doctor_id`. Lo ya registrado queda a nombre de quien lo creó.
 - El selector «Atiende» aparece solo si hay más de un odontólogo. Propone el de la cita, o a uno mismo; la asistente elige.
-- La agenda filtra por odontólogo (`?doctor=`) y la ficha dice quién atendió cada visita.
+- La agenda filtra por odontólogo (`?doctor=`) y la ficha dice quién atendió cada visita, también con una sola odontóloga («sin registrar» si no consta).
 
 ## 5. Límites actuales
 

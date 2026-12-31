@@ -5,6 +5,7 @@ import { ClinicProvider } from '@/components/shared/clinic-context';
 import { fxSession } from '@/app/dev/fixtures';
 import { defaultDoctor } from '@/lib/team';
 import type { AgendaItem, ClinicSession, TeamMember } from '@/types/domain';
+import { AttendedBy } from '@/components/shared/attended-by';
 import { AgendaView } from '../agenda/agenda-view';
 import { TeamForm } from '../settings/team-form';
 import { VisitForm } from '../visit/visit-form';
@@ -91,4 +92,11 @@ it('registro con invitación: correo fijo y sin pedir consultorio', () => {
   render(<SignUpForm invite={{ token: 'a'.repeat(64), email: 'eva@x.pe', name: 'Dra. Eva' }} />);
   expect(screen.getByLabelText(/Correo/)).toHaveAttribute('readonly');
   expect(screen.queryByLabelText(/Nombre del consultorio/)).not.toBeInTheDocument();
+});
+
+it('siempre dice quién atendió, también con una sola odontóloga', () => {
+  const { rerender } = show(<AttendedBy doctorId={ana.userId} />, session(ana, [ana]));
+  expect(screen.getByText(ana.name)).toBeInTheDocument();
+  rerender(<Toaster><ClinicProvider value={session(ana, [ana])}><AttendedBy doctorId={null} /></ClinicProvider></Toaster>);
+  expect(screen.getByText('Atendió: sin registrar')).toBeInTheDocument();
 });

@@ -20,6 +20,11 @@
 
 - [x] Menú inferior: las iniciales («KC») y el logo no decían qué eran. Ahora hay una pestaña **Ajustes** con nombre, también en celular; el logo pasa a Inicio (nota de Kevo, 31-dic).
 - [x] Pacientes se filtra al escribir, sin botón «Buscar», y encuentra por cualquier parte del DNI o celular y por N.º de historia (migración 0008).
+- [x] «Atendió: …» en la última visita, el historial y la cita, también con una sola odontóloga.
+- [x] La ficha ya no muestra un círculo grande con iniciales: parecía una foto faltante.
+- [ ] **Foto real del paciente, opcional** (tomarla con la cámara desde la ficha).
+      Evidencia: 35 % menos órdenes al paciente equivocado con foto en la historia ([JAMA Netw Open 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7658731)); no hay evidencia para avatares dibujados.
+  - Listo cuando: pide consentimiento, en menores al apoderado; se puede quitar; sin foto no deja un hueco.
 
 ## Equipo del consultorio (spec 08)
 

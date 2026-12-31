@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CalendarPlus, ClipboardCheck } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/button';
+import { AttendedBy } from '@/components/shared/attended-by';
 import { EmptyState } from '@/components/shared/empty-state';
 import { SectionCard } from '@/components/shared/section-card';
 import { TreatmentItem } from '@/components/shared/treatment-item';
@@ -39,6 +40,7 @@ export function SummaryTab({ patientId, lastVisit, pending, recentFiles }: Summa
         {lastVisit ? (
           <SectionCard title="Última visita" meta={formatDate(lastVisit.visit_date)} action={{ label: 'Ver todas', href: `${base}?tab=visitas` }}>
             {lastVisit.reason ? <p className="m-0 text-[15px] font-bold md:text-[17px]">{lastVisit.reason}</p> : null}
+            <AttendedBy doctorId={lastVisit.doctor_id} />
             {lastVisit.treatments.map((t) => (
               <TreatmentItem key={t.id} name={t.service.name} toothText={toothLabel(t.tooth)} status={t.status} price={t.price} size="lg" />
             ))}
