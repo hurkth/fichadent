@@ -2,10 +2,19 @@
 
 ## Correos
 
-- [ ] **Personalizar los correos de Supabase Auth.** Hoy llegan en inglés, sin marca y desde `Supabase Auth`.
-  - En español, con logo y color de Fichadent: confirmar cuenta y recuperar contraseña.
-  - Remitente propio: requiere dominio y un servicio de envío (ej. Resend).
-  - Listo cuando: ambos llegan a Gmail fuera de spam y sus enlaces abren Fichadent.
+- [ ] **Configurar SMTP propio (bloquea "Olvidé mi contraseña" para dentistas).**
+      Sin él, Supabase solo envía correos a cuentas del equipo del proyecto.
+  - Requiere: dominio, servicio de envío (ej. Resend) y Authentication › Emails › SMTP Settings.
+- [ ] **Personalizar los textos** en Authentication › Emails › Templates. Hoy llegan en inglés y sin marca.
+      En el plan gratis, este proyecto no deja editarlos hasta tener SMTP propio.
+  - Prioridad: "Reset password" (visto el 31-dic). Luego "Confirm sign up", hoy apagado.
+  - En español, con logo y color de Fichadent; remitente `Fichadent`.
+  - Listo cuando: un correo que no es del equipo recibe el mensaje fuera de spam y el enlace abre Fichadent.
+
+## Infraestructura
+
+- [ ] **Supabase gratis**: puede pausar proyectos con poca actividad en 7 días y no permite descargar copias de seguridad.
+      Resolver antes de que un consultorio cargue pacientes reales.
 
 ## Después del piloto
 
