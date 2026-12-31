@@ -1,7 +1,7 @@
 # Fichadent · Historia clínica dental y agenda
 
-App web (tablet primero, funciona en celular) para consultorios dentales. Nace como fork de Goldent.
-Cada doctor se registra, prueba 5 días gratis y solo ve sus propios pacientes.
+App web (celular, laptop y pantallas táctiles) para consultorios dentales. Nace como fork de Goldent.
+Cada consultorio se registra, prueba 5 días gratis y solo ve sus propios pacientes. Puede invitar a más odontólogos y asistentes.
 
 **Stack:** Next.js 15 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 · Supabase (`@supabase/ssr`) · react-hook-form + zod · Vitest.
 
@@ -17,13 +17,13 @@ Cada doctor se registra, prueba 5 días gratis y solo ve sus propios pacientes.
 | Historias en papel | Aviso "Te ayudamos a digitalizarlas" con WhatsApp de Fichadent (servicio, no pantalla) |
 | Prueba | Aviso de días restantes; al vencer no se bloquea nada (se activa a mano) |
 
-Fuera del MVP: varios doctores por consultorio, cobros, recordatorios automáticos, odontograma, firma digital, OCR, web pública.
+Fuera del MVP: cobros, recordatorios automáticos, odontograma, firma digital, OCR, web pública.
 
 ## Puesta en marcha
 
 ### 1. Supabase (proyecto nuevo, región São Paulo)
 
-1. SQL Editor → ejecutar en orden todos los archivos de `supabase/migrations/` (0001 a 0005).
+1. SQL Editor → ejecutar en orden todos los archivos de `supabase/migrations/` (0001 a 0007).
 2. Authentication → Providers → Email → **desactivar "Confirm email"** mientras no haya SMTP propio
    (el correo de Supabase por defecto envía muy pocos mensajes por hora). Si se deja activo, el registro muestra "Revisa tu correo".
 3. Authentication → URL Configuration → Site URL = dominio de la app (y `http://localhost:3000` en Redirect URLs).
@@ -44,6 +44,7 @@ npm run dev                      # http://localhost:3000
 | `npm test` | Tests unitarios y de componentes (Vitest) |
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | ESLint |
+| `supabase/tests/run.sh` | Migraciones y permisos en un Postgres 16 local temporal |
 
 ### Vista previa sin Supabase (solo desarrollo)
 
@@ -54,13 +55,13 @@ npm run dev                      # http://localhost:3000
 
 ## Seguridad y datos
 
-- **Un doctor = un consultorio** (`clinics` + `memberships`). Todas las tablas llevan `clinic_id` y RLS con `current_clinic_id()`:
-  ningún doctor puede leer ni escribir datos de otro. Las fotos están en un bucket privado, carpeta `{clinic_id}/…`.
+- **Una cuenta = un consultorio; un consultorio = varias cuentas** (`clinics` + `memberships`, roles en la spec 08). Todas las tablas llevan `clinic_id` y RLS con `current_clinic_id()`:
+  ningún consultorio puede leer ni escribir datos de otro. Las fotos están en un bucket privado, carpeta `{clinic_id}/…`.
 - **Registro**: `supabase.auth.signUp` con `full_name`, `clinic_name`, `phone` en metadata; el trigger `on_auth_user_created`
   crea el consultorio y la membresía. Nunca se usa la llave `service_role` en la app.
-- El doctor edita nombre, celular, dirección, color y logo; **no** puede cambiar su plan ni su fecha de prueba (permisos por columna).
+- El titular edita nombre, celular, dirección, color y logo; **no** puede cambiar su plan ni su fecha de prueba (permisos por columna).
 - **Eliminar paciente** = `rpc('delete_patient')` (`deleted_at`); cancela sus citas futuras. La historia clínica no se borra físicamente.
-- Preparado para varios doctores por consultorio: `memberships` tiene rol; para habilitarlo se cambia la PK a `(user_id, clinic_id)`.
+- Para que una cuenta esté en varios consultorios: cambiar la PK de `memberships` a `(user_id, clinic_id)`.
 
 ## Arquitectura
 

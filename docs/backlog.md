@@ -16,6 +16,12 @@
 - [ ] **Supabase gratis**: puede pausar proyectos con poca actividad en 7 días y no permite descargar copias de seguridad.
       Resolver antes de que un consultorio cargue pacientes reales.
 
+## Equipo del consultorio (spec 08)
+
+- [ ] Una cuenta en varios consultorios. Hoy un correo pertenece a uno solo.
+- [ ] Modo «cada odontólogo ve solo sus pacientes» ([diseño](specs/futuro-multidoctor.md)).
+- [ ] Cambiar de titular desde la app.
+
 ## Después del piloto
 
 - [ ] Páginas de privacidad y términos (revisión de un abogado).

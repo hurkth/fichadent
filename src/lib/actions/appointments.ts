@@ -30,6 +30,7 @@ function toRow(input: AppointmentFormValues) {
       ends_at: ends,
       reason: v.reason || null,
       notes: v.notes || null,
+      ...(v.doctor_id ? { doctor_id: v.doctor_id } : {}),
     },
   } as const;
 }

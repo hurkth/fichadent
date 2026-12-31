@@ -151,7 +151,7 @@ export default async function LandingPage() {
             { icon: <Search className="size-5 text-brand-700" aria-hidden />, t: 'Busca por nombre, DNI o celular' },
             { icon: <TriangleAlert className="size-5 text-alert" aria-hidden />, t: 'Alertas médicas siempre a la vista' },
             { icon: <MessageCircle className="size-5 text-whatsapp" aria-hidden />, t: 'WhatsApp con un toque' },
-            { icon: <Smartphone className="size-5 text-brand-700" aria-hidden />, t: 'En tablet, celular o laptop' },
+            { icon: <Smartphone className="size-5 text-brand-700" aria-hidden />, t: 'En todos tus dispositivos' },
           ].map((b) => (
             <li key={b.t} className="flex min-h-16 items-center gap-2.5 rounded-full bg-white/55 px-5 text-[15px] font-bold shadow-[inset_0_1px_0_#fff]">
               {b.icon}
@@ -257,7 +257,7 @@ export default async function LandingPage() {
           {[
             ['Crea tu cuenta', 'Tu nombre, tu consultorio, tu celular y listo. Sin tarjeta y con 5 días gratis.'],
             ['Carga tus pacientes y precios', 'Regístralos mientras atiendes y pon tus precios. Si tienes historias en papel, te ayudamos a pasarlas.'],
-            ['Atiende y agenda', 'Busca, registra la visita y recuerda la próxima cita por WhatsApp. Desde la tablet o el celular.'],
+            ['Atiende y agenda', 'Busca, registra la visita y recuerda la próxima cita por WhatsApp. Desde cualquier dispositivo.'],
           ].map(([title, text], i) => (
             <li key={title} className="flex flex-col gap-2.5 rounded-[34px] bg-white/55 p-[26px] shadow-[inset_0_1px_0_#fff]">
               <span className="text-[56px] leading-none font-extrabold tracking-[-0.06em] text-brand-700 tabular">{i + 1}</span>

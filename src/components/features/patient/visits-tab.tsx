@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { useToast } from '@/components/ui/toast';
+import { useTeam } from '@/components/shared/clinic-context';
 import { EmptyState } from '@/components/shared/empty-state';
 import { TreatmentItem } from '@/components/shared/treatment-item';
 import { updateTreatmentStatus } from '@/lib/actions/visits';
@@ -37,6 +38,7 @@ export function VisitsTab({ patientId, visits, paperPages, paperDate }: VisitsTa
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const toast = useToast();
+  const { many, nameOf } = useTeam();
   const [optimistic, setOptimistic] = useOptimistic(visits, (state, change: { id: string; status: TreatmentStatus }) =>
     state.map((v) => ({ ...v, treatments: v.treatments.map((t) => (t.id === change.id ? { ...t, status: change.status } : t)) })),
   );
@@ -88,6 +90,7 @@ export function VisitsTab({ patientId, visits, paperPages, paperDate }: VisitsTa
             return (
               <TimelineEntry key={v.id} first={i === 0} {...dayParts(v.visit_date)}>
                 {v.reason ? <p className="m-0 text-[17px] font-extrabold">{v.reason}</p> : null}
+                {many && nameOf(v.doctor_id) ? <p className="m-0 text-[13px] font-bold text-ink-muted">Atendió {nameOf(v.doctor_id)}</p> : null}
                 {v.treatments.map((t) => (
                   <TreatmentItem
                     key={t.id}

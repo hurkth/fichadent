@@ -18,6 +18,14 @@ export async function getTodayAppointments(): Promise<AgendaItem[]> {
   return items.filter((a) => a.status !== 'cancelled');
 }
 
+/** Odontólogo de una cita (para "Atender"). null si no tiene o si falta la migración 0007. */
+export async function getAppointmentDoctor(id: string | undefined): Promise<string | null> {
+  if (!id) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from('appointments').select('doctor_id').eq('id', id).maybeSingle();
+  return data?.doctor_id ?? null;
+}
+
 /** Próximas citas de un paciente (ficha). */
 export async function getUpcomingForPatient(patientId: string, limit = 3) {
   const supabase = await createClient();

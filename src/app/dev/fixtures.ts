@@ -96,6 +96,7 @@ const visit = (n: number, date: string, reason: string, notes: string, treatment
   notes,
   deleted_at: null,
   created_by: null,
+  doctor_id: uid(n === 2 ? 901 : 900),
   created_at: `${date}T15:00:00Z`,
   updated_at: now,
   treatments,
@@ -181,6 +182,11 @@ export const fxSession: ClinicSession = {
   userId: uid(900),
   displayName: 'Dra. Lucía Mamani',
   role: 'owner',
+  team: [
+    { userId: uid(900), name: 'Dra. Lucía Mamani', role: 'owner', active: true },
+    { userId: uid(901), name: 'Dr. Luis Ramos', role: 'dentist', active: true },
+    { userId: uid(902), name: 'Fiorella Apaza', role: 'assistant', active: true },
+  ],
   email: 'demo@fichadent.pe',
   clinic: {
     id: clinic,
@@ -228,4 +234,4 @@ export const fxAgenda: AgendaItem[] = [
   ap(11, '2026-10-10', '10:00', 90, 'Miguel Ángel Larico', 'confirmed', 'Endodoncia'),
   ap(12, '2026-10-14', '09:00', 30, 'José Luis Condori', 'scheduled', 'Control'),
   ap(13, '2026-10-21', '16:30', 30, 'Rosa Elvira Quispe Mamani', 'scheduled', 'Control'),
-];
+].map((a, i) => ({ ...a, doctor_id: uid(i % 3 === 1 ? 901 : 900) }));

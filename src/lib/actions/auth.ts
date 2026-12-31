@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { REMEMBER_COOKIE, SESSION_COOKIE } from '@/lib/supabase/middleware';
 import { signUpSchema } from '@/lib/schemas/clinic';
+import { joinSchema } from '@/lib/schemas/team';
+import { getInviteInfo } from '@/lib/data/team';
 import { fieldErrors } from './errors';
 
 export interface LoginState {
@@ -64,8 +66,9 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
     email: String(formData.get('email') ?? ''),
     password: String(formData.get('password') ?? ''),
   };
+  const inviteToken = String(formData.get('invite_token') ?? '');
   const values = { ...raw, password: '' };
-  const parsed = signUpSchema.safeParse(raw);
+  const parsed = inviteToken ? joinSchema.safeParse({ ...raw, invite_token: inviteToken }) : signUpSchema.safeParse(raw);
   if (!parsed.success) return { error: 'Revisa los campos marcados.', fieldErrors: fieldErrors(parsed.error), values };
   const { email, password, ...meta } = parsed.data;
 
@@ -84,6 +87,7 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
     }
     if (error.code === 'weak_password') return { fieldErrors: { password: 'Contraseña muy débil. Usa letras y números.' }, error: 'Revisa la contraseña.', values };
     if (error.code === 'over_email_send_rate_limit') return { error: 'Demasiados registros seguidos. Inténtalo en unos minutos.', values };
+    if (inviteToken && !(await getInviteInfo(inviteToken))) return { error: 'La invitación venció o ya se usó. Pide un enlace nuevo.', values };
     return { error: 'No pudimos crear tu cuenta. Inténtalo otra vez.', values };
   }
 
@@ -94,7 +98,7 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
   if (!data.session) return { confirmEmail: email };
 
   await setSessionCookies(true);
-  redirect('/?bienvenida=1');
+  redirect(inviteToken ? '/inicio' : '/?bienvenida=1');
 }
 
 export async function signOut(): Promise<void> {
