@@ -9,7 +9,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { EmptyState } from '@/components/shared/empty-state';
 import { AGENDA_VIEWS, agendaTitle, limaDate, limaTime, longDay, shiftDate, type AgendaView as View } from '@/lib/agenda';
 import { cn } from '@/lib/cn';
-import { APPOINTMENT_STATUS } from '@/lib/constants';
+import { APPOINTMENT_STATUS, NEW_APPOINTMENT_EVENT } from '@/lib/constants';
 import type { AgendaItem } from '@/types/domain';
 import { AppointmentDetail } from './appointment-detail';
 import { AppointmentDialog, type AppointmentDialogProps } from './appointment-dialog';
@@ -52,8 +52,7 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
     openNew ? { initial: { date: date >= today ? date : today, patient: openNew.patient } } : null,
   );
 
-  // El "+" del dock navega a ?nueva=1 estando ya en la agenda: abre "Nueva cita" y limpia la URL
-  // para que el siguiente toque vuelva a funcionar.
+  // Llegada con ?nueva=1 (Inicio o ficha): abre "Nueva cita" y limpia la URL.
   const wantsNew = params.get('nueva') !== null;
   const newPatient = openNew?.patient;
   useEffect(() => {
@@ -64,6 +63,13 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
     sp.delete('paciente');
     window.history.replaceState(null, '', sp.size ? `${pathname}?${sp.toString()}` : pathname);
   }, [wantsNew, newPatient, date, today, pathname]);
+
+  // "+" del dock estando ya en la agenda.
+  useEffect(() => {
+    const open = () => setDialog({ initial: { date: date >= today ? date : today } });
+    window.addEventListener(NEW_APPOINTMENT_EVENT, open);
+    return () => window.removeEventListener(NEW_APPOINTMENT_EVENT, open);
+  }, [date, today]);
 
   const selected = useMemo(() => items.find((a) => a.id === selectedId) ?? null, [items, selectedId]);
 

@@ -80,3 +80,6 @@ export const BRAND_COLORS: { value: string; label: string }[] = [
  * Configurable con NEXT_PUBLIC_SALES_WHATSAPP (9 dígitos).
  */
 export const SALES_WHATSAPP = process.env.NEXT_PUBLIC_SALES_WHATSAPP ?? '';
+
+/** Evento del dock → agenda: abrir "Nueva cita" sin navegar. */
+export const NEW_APPOINTMENT_EVENT = 'fichadent:nueva-cita';

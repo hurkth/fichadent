@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import { ClinicLogo } from '@/components/ui/logo';
 import { cn } from '@/lib/cn';
+import { NEW_APPOINTMENT_EVENT } from '@/lib/constants';
 import { askBeforeLeaving } from '@/lib/unsaved';
 import { useClinic } from './clinic-context';
 import { NAV_ITEMS } from './nav-items';
@@ -86,6 +87,13 @@ function DockSearch() {
 }
 
 /** Tablet (≥ 768 px): dock flotante abajo — logo, pestañas y cuenta · buscador · "+". */
+/** En la agenda, "+" abre Nueva cita ahí mismo: navegar a la misma página no la volvía a abrir. */
+function openInPlace(e: MouseEvent<HTMLAnchorElement>, href: string) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || !href.startsWith('/agenda') || window.location.pathname !== '/agenda') return;
+  e.preventDefault();
+  window.dispatchEvent(new Event(NEW_APPOINTMENT_EVENT));
+}
+
 export function Dock() {
   const path = usePathname();
   const { clinic } = useClinic();
@@ -123,6 +131,7 @@ export function Dock() {
       </Suspense>
       <Link
         href={plus.href}
+        onClick={(e) => openInPlace(e, plus.href)}
         aria-label={plus.label}
         title={plus.label}
         className="btn-glow flex size-[68px] shrink-0 items-center justify-center rounded-full bg-brand-700 text-white no-underline hover:bg-brand-900"
@@ -158,7 +167,8 @@ export function MobileDock() {
           );
         })}
       </nav>
-      <Link href={plus.href} aria-label={plus.label} className="btn-glow flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white no-underline">
+      <Link href={plus.href}
+        onClick={(e) => openInPlace(e, plus.href)} aria-label={plus.label} className="btn-glow flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white no-underline">
         <Plus className="size-7" strokeWidth={2.4} aria-hidden />
       </Link>
     </div>
