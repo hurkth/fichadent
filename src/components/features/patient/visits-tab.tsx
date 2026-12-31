@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { useToast } from '@/components/ui/toast';
+import { AttendedBy } from '@/components/shared/attended-by';
 import { EmptyState } from '@/components/shared/empty-state';
 import { TreatmentItem } from '@/components/shared/treatment-item';
 import { updateTreatmentStatus } from '@/lib/actions/visits';
@@ -88,6 +89,7 @@ export function VisitsTab({ patientId, visits, paperPages, paperDate }: VisitsTa
             return (
               <TimelineEntry key={v.id} first={i === 0} {...dayParts(v.visit_date)}>
                 {v.reason ? <p className="m-0 text-[17px] font-extrabold">{v.reason}</p> : null}
+                <AttendedBy doctorId={v.doctor_id} />
                 {v.treatments.map((t) => (
                   <TreatmentItem
                     key={t.id}

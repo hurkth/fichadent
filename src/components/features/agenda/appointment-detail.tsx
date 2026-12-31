@@ -8,6 +8,7 @@ import { Button, ButtonAnchor, ButtonLink } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
+import { AttendedBy } from '@/components/shared/attended-by';
 import { useClinic } from '@/components/shared/clinic-context';
 import { deleteAppointment, setAppointmentStatus } from '@/lib/actions/appointments';
 import { durationMinutes, limaDate, limaTime, longDay, reminderMessage } from '@/lib/agenda';
@@ -84,6 +85,7 @@ export function AppointmentDetail({ appointment: a, onEdit, onClose, className }
             {a.record_number ? a.record_number : 'Sin ficha'}
             {a.phone ? ` · ${formatPhone(a.phone)}` : ''}
           </span>
+          <AttendedBy doctorId={a.doctor_id} upcoming={status !== 'done'} />
         </div>
         {onClose ? (
           <Button variant="ghost" size="icon" aria-label="Cerrar detalle" onClick={onClose}>

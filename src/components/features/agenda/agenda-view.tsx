@@ -4,8 +4,10 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
 import { Dialog } from '@/components/ui/dialog';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { useTeam } from '@/components/shared/clinic-context';
 import { EmptyState } from '@/components/shared/empty-state';
 import { AGENDA_VIEWS, agendaTitle, limaDate, limaTime, longDay, shiftDate, type AgendaView as View } from '@/lib/agenda';
 import { cn } from '@/lib/cn';
@@ -41,15 +43,25 @@ function useIsWide() {
 }
 
 /** Agenda: Día / Semana / Mes, detalle de la cita y Nueva cita. Estado de vista en la URL. */
-export function AgendaView({ view, date, today, days, items, initialSelected, openNew }: AgendaViewProps) {
+export function AgendaView({ view, date, today, days, items: allItems, initialSelected, openNew }: AgendaViewProps) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const wide = useIsWide();
+  const { doctors, many } = useTeam();
+  // Filtro por odontólogo en la URL (?doctor=): se conserva al cambiar de día.
+  const doctor = many ? params.get('doctor') : null;
+  const items = useMemo(() => (doctor ? allItems.filter((a) => a.doctor_id === doctor) : allItems), [allItems, doctor]);
+  const filterDoctor = (id: string | null) => {
+    const sp = new URLSearchParams(params.toString());
+    if (id) sp.set('doctor', id);
+    else sp.delete('doctor');
+    window.history.replaceState(null, '', `${pathname}${sp.size ? `?${sp}` : ''}`);
+  };
 
   const [selectedId, setSelectedId] = useState<string | null>(initialSelected);
   const [dialog, setDialog] = useState<Pick<AppointmentDialogProps, 'appointment' | 'initial'> | null>(
-    openNew ? { initial: { date: date >= today ? date : today, patient: openNew.patient } } : null,
+    openNew ? { initial: { date: date >= today ? date : today, patient: openNew.patient, doctorId: doctor } } : null,
   );
 
   // Llegada con ?nueva=1 (Inicio o ficha): abre "Nueva cita" y limpia la URL.
@@ -57,19 +69,19 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
   const newPatient = openNew?.patient;
   useEffect(() => {
     if (!wantsNew) return;
-    setDialog((d) => d ?? { initial: { date: date >= today ? date : today, patient: newPatient } });
+    setDialog((d) => d ?? { initial: { date: date >= today ? date : today, patient: newPatient, doctorId: doctor } });
     const sp = new URLSearchParams(window.location.search);
     sp.delete('nueva');
     sp.delete('paciente');
     window.history.replaceState(null, '', sp.size ? `${pathname}?${sp.toString()}` : pathname);
-  }, [wantsNew, newPatient, date, today, pathname]);
+  }, [wantsNew, newPatient, date, today, pathname, doctor]);
 
   // "+" del dock estando ya en la agenda.
   useEffect(() => {
-    const open = () => setDialog({ initial: { date: date >= today ? date : today } });
+    const open = () => setDialog({ initial: { date: date >= today ? date : today, doctorId: doctor } });
     window.addEventListener(NEW_APPOINTMENT_EVENT, open);
     return () => window.removeEventListener(NEW_APPOINTMENT_EVENT, open);
-  }, [date, today]);
+  }, [date, today, doctor]);
 
   const selected = useMemo(() => items.find((a) => a.id === selectedId) ?? null, [items, selectedId]);
 
@@ -100,7 +112,7 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
     window.history.replaceState(null, '', `${pathname}?${sp.toString()}`);
   };
 
-  const newAt = (d: string, time?: string) => setDialog({ initial: { date: d, time } });
+  const newAt = (d: string, time?: string) => setDialog({ initial: { date: d, time, doctorId: doctor } });
   const dayCount = items.filter((a) => a.status !== 'cancelled' && (view !== 'dia' || limaDate(a.starts_at) === date)).length;
   const showSidePanel = view === 'dia' && wide;
 
@@ -131,6 +143,19 @@ export function AgendaView({ view, date, today, days, items, initialSelected, op
           Nueva cita
         </Button>
       </header>
+
+      {many ? (
+        <div role="group" aria-label="Filtrar por odontólogo" className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
+          <Chip size="sm" className="shrink-0" selected={!doctor} onClick={() => filterDoctor(null)}>
+            Todos
+          </Chip>
+          {doctors.map((d) => (
+            <Chip key={d.userId} size="sm" className="shrink-0" selected={doctor === d.userId} onClick={() => filterDoctor(d.userId)}>
+              {d.name}
+            </Chip>
+          ))}
+        </div>
+      ) : null}
 
       {/* Cuerpo */}
       <div className={cn('grid min-h-0 flex-1 gap-5', showSidePanel ? 'grid-cols-[minmax(0,1fr)_400px]' : 'grid-cols-[minmax(0,1fr)]')}>

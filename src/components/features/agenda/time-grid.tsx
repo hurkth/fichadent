@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useTeam } from '@/components/shared/clinic-context';
 import { DEFAULT_HOURS, limaDate, limaMinutes, limaTime, limaToday, shortDay } from '@/lib/agenda';
 import { cn } from '@/lib/cn';
 import { APPOINTMENT_STATUS } from '@/lib/constants';
@@ -60,6 +61,7 @@ export function TimeGrid({ days, items, selectedId, onSelect, onSlot, onDay }: T
     return () => clearInterval(t);
   }, []);
 
+  const { many, nameOf } = useTeam();
   const visible = items.filter((a) => days.includes(limaDate(a.starts_at)));
   const first = Math.min(DEFAULT_HOURS[0], ...visible.map((a) => Math.floor(limaMinutes(a.starts_at) / 60)));
   const last = Math.max(DEFAULT_HOURS[1], ...visible.map((a) => Math.ceil((limaMinutes(a.starts_at) + 30) / 60)));
@@ -188,7 +190,9 @@ export function TimeGrid({ days, items, selectedId, onSelect, onSlot, onDay }: T
                           <span className={cn('w-full truncate text-sm leading-tight font-extrabold', muted ? 'text-ink-muted line-through' : 'text-ink')}>
                             {a.name}
                           </span>
-                          {height > 60 && a.reason ? <span className="w-full truncate text-xs font-semibold text-ink-muted">{a.reason}</span> : null}
+                          {height > 60 && (a.reason || many) ? (
+                            <span className="w-full truncate text-xs font-semibold text-ink-muted">{[a.reason, many ? nameOf(a.doctor_id) : null].filter(Boolean).join(' · ')}</span>
+                          ) : null}
                         </>
                       )}
                     </button>

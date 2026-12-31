@@ -17,7 +17,7 @@ export interface PatientSearchState {
  * Buscador en vivo (F02): debounce 250 ms, mínimo 2 caracteres,
  * descarta respuestas viejas si se sigue escribiendo.
  */
-export function usePatientSearch(q: string, initial?: { query: string; results: PatientCard[] }): PatientSearchState {
+export function usePatientSearch(q: string, initial?: { query: string; results: PatientCard[] }, limit = 20): PatientSearchState {
   const debounced = useDebounce(q.trim(), 250);
   const [state, setState] = useState<PatientSearchState>({
     results: initial?.results ?? [],
@@ -37,7 +37,7 @@ export function usePatientSearch(q: string, initial?: { query: string; results: 
     const id = ++requestId.current;
     setState((s) => ({ ...s, loading: true, error: null }));
     createClient()
-      .rpc('search_patients', { q: debounced, max_results: 20 })
+      .rpc('search_patients', { q: debounced, max_results: limit })
       .then(({ data, error }) => {
         if (id !== requestId.current) return;
         setState({

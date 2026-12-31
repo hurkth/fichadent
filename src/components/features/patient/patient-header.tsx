@@ -5,7 +5,7 @@ import { LinkTabs } from '@/components/ui/tabs';
 import { ContactActions } from '@/components/shared/contact-actions';
 import { MedicalAlerts } from '@/components/shared/medical-alerts';
 import { BackLink } from '@/components/shared/page-header';
-import { PatientAvatar, PatientIdentity } from '@/components/shared/patient-identity';
+import { PatientIdentity } from '@/components/shared/patient-identity';
 import { ageFrom, fullName } from '@/lib/format';
 import type { Patient } from '@/types/domain';
 
@@ -29,7 +29,7 @@ export interface PatientHeaderProps {
   tab: PatientTab;
 }
 
-/** Encabezado fijo de la ficha: identidad, contacto, alertas y pestañas. */
+/** Encabezado fijo de la ficha (sin círculo de iniciales: parecía una foto faltante): identidad, contacto, alertas y pestañas. */
 export function PatientHeader({ patient, alerts, tab }: PatientHeaderProps) {
   const name = fullName(patient);
   const identity = { ...patient, age: ageFrom(patient.birth_date) };
@@ -45,7 +45,6 @@ export function PatientHeader({ patient, alerts, tab }: PatientHeaderProps) {
       </div>
 
       <div className="flex items-center gap-3 md:flex-wrap md:gap-[18px] xl:flex-nowrap">
-        <PatientAvatar patient={patient} size="hero" />
         <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1.5">
           <h1 className="m-0 text-[26px] leading-[1.05] font-extrabold tracking-[-0.045em] md:text-[38px]">{name}</h1>
           <PatientIdentity patient={identity} layout="header" include={{ phone: true }} className="hidden md:flex" />

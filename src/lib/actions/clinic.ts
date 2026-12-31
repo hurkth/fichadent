@@ -21,7 +21,8 @@ export async function updateClinicSettings(input: ClinicSettingsValues): Promise
   const { supabase, clinicId } = await myClinicId();
   if (!clinicId) return { ok: false, error: 'Tu sesión expiró. Vuelve a ingresar.' };
 
-  const { error } = await supabase.from('clinics').update(clinic).eq('id', clinicId);
+  const { data: updated, error } = await supabase.from('clinics').update(clinic).eq('id', clinicId).select('id');
+  if (!error && !updated.length) return { ok: false, error: 'Solo el titular puede cambiar los datos del consultorio.' };
   if (error) return { ok: false, error: dbErrorMessage(error) };
 
   const {

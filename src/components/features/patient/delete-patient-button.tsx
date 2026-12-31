@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/dialog';
+import { useTeam } from '@/components/shared/clinic-context';
 import { useToast } from '@/components/ui/toast';
 import { deletePatient } from '@/lib/actions/patients';
 
@@ -27,6 +28,9 @@ export function DeletePatientButton({
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   const toast = useToast();
+  const { team, me } = useTeam();
+  // La base también lo impide (0007): la asistente no elimina pacientes.
+  if (team.find((m) => m.userId === me)?.role === 'assistant') return null;
 
   return (
     <>

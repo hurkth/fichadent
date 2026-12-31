@@ -23,7 +23,7 @@ export function ContactActions({ phone, name, variant = 'full', message, showNum
   const common = {
     disabled,
     size: iconOnly ? ('icon' as const) : ('md' as const),
-    className: cn(variant === 'stretch' && 'flex-1', variant === 'round' && 'size-12'),
+    className: cn(variant === 'stretch' && 'min-w-0 flex-1 px-3', variant === 'round' && 'size-12'),
   };
 
   return (

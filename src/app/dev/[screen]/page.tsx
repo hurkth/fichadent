@@ -39,6 +39,8 @@ import { ClinicSiteForm } from "@/components/features/settings/clinic-site-form"
 import { LandingEditor } from "@/components/features/admin/landing-editor";
 import { DEFAULT_LANDING } from "@/content/landing";
 import { ClinicSettingsForm } from "@/components/features/settings/clinic-settings-form";
+import { TeamForm } from "@/components/features/settings/team-form";
+import { PatientsBrowser } from "@/components/features/search/patients-browser";
 import { PageHeader } from "@/components/shared/page-header";
 import { PaperRecordsNote } from "@/components/shared/paper-records-note";
 import { PatientRow } from "@/components/shared/patient-row";
@@ -297,11 +299,11 @@ export default async function DevScreen({
     case "pacientes":
       body = (
         <main className="flex flex-1 flex-col">
-          <PageHeader
-            title="Pacientes"
-            subtitle={`${fxPatientCards.length} pacientes`}
-          />
-          <section className="flex flex-col gap-3 px-4 py-5 md:gap-2 md:px-8">
+          <PatientsBrowser
+            total={fxPatientCards.length}
+            initialQuery=""
+            initialResults={[]}
+          >
             {fxPatientCards.map((p) => (
               <PatientRow
                 key={p.id}
@@ -318,7 +320,7 @@ export default async function DevScreen({
               />
             ))}
             <PaperRecordsNote />
-          </section>
+          </PatientsBrowser>
         </main>
       );
       break;
@@ -330,6 +332,25 @@ export default async function DevScreen({
             subtitle="Así se verá tu consultorio en Fichadent."
           />
           <ClinicSettingsForm session={fxSession} />
+        </main>
+      );
+      break;
+    case "equipo":
+      body = (
+        <main className="flex flex-1 flex-col">
+          <PageHeader title="Ajustes del consultorio" />
+          <TeamForm
+            session={fxSession}
+            invites={[
+              {
+                id: "1",
+                email: "eva@ejemplo.pe",
+                name: "Dra. Eva Condori",
+                role: "dentist",
+                expiresAt: "2027-01-06T15:00:00Z",
+              },
+            ]}
+          />
         </main>
       );
       break;

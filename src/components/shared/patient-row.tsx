@@ -60,7 +60,8 @@ export function PatientRow({ patient, href, variant = 'result', extra }: Patient
       ) : null}
 
       <ContactActions phone={patient.phone} name={name} variant="stretch" className="md:hidden" />
-      <ContactActions phone={patient.phone} name={name} variant={recent ? 'icon' : 'full'} className="hidden md:flex" />
+      <ContactActions phone={patient.phone} name={name} variant="icon" className={cn('hidden md:flex', !recent && 'lg:hidden')} />
+      {recent ? null : <ContactActions phone={patient.phone} name={name} variant="full" className="hidden lg:flex" />}
       {extra ? <div className="flex justify-end md:shrink-0">{extra}</div> : null}
     </Card>
   );

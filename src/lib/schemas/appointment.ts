@@ -6,6 +6,7 @@ import { digits } from '@/lib/format';
 export const appointmentSchema = z
   .object({
     patient_id: z.string().uuid().nullable(),
+    doctor_id: z.string().uuid().optional(),
     guest_name: z.string().trim().max(80, 'Máximo 80 caracteres'),
     guest_phone: z
       .string()

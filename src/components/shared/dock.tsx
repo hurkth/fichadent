@@ -4,11 +4,9 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Plus, Search, X } from 'lucide-react';
-import { ClinicLogo } from '@/components/ui/logo';
 import { cn } from '@/lib/cn';
 import { NEW_APPOINTMENT_EVENT } from '@/lib/constants';
 import { askBeforeLeaving } from '@/lib/unsaved';
-import { useClinic } from './clinic-context';
 import { NAV_ITEMS } from './nav-items';
 import { UserMenu } from './user-menu';
 
@@ -86,7 +84,6 @@ function DockSearch() {
   );
 }
 
-/** Tablet (≥ 768 px): dock flotante abajo — logo, pestañas y cuenta · buscador · "+". */
 /** En la agenda, "+" abre Nueva cita ahí mismo: navegar a la misma página no la volvía a abrir. */
 function openInPlace(e: MouseEvent<HTMLAnchorElement>, href: string) {
   if (e.metaKey || e.ctrlKey || e.shiftKey || !href.startsWith('/agenda') || window.location.pathname !== '/agenda') return;
@@ -94,17 +91,14 @@ function openInPlace(e: MouseEvent<HTMLAnchorElement>, href: string) {
   window.dispatchEvent(new Event(NEW_APPOINTMENT_EVENT));
 }
 
+/** Desde 768 px: dock flotante abajo — pestañas y Ajustes · buscador · "+". Todo lleva nombre: ni iniciales ni logo sueltos. */
 export function Dock() {
   const path = usePathname();
-  const { clinic } = useClinic();
   const plus = plusAction(path);
 
   return (
     <div className="fixed inset-x-10 bottom-5 z-40 hidden h-[68px] items-center gap-3 md:flex">
       <nav aria-label="Principal" className="glass-float flex h-[68px] shrink-0 items-center gap-0.5 rounded-full p-1.5">
-        <Link href="/inicio" aria-label={`${clinic.name}, ir al inicio`} className="mr-1 flex no-underline">
-          <ClinicLogo url={clinic.logoUrl} name={clinic.name} size={52} className="rounded-full" />
-        </Link>
         {NAV_ITEMS.map(({ href, label, icon: Icon, match }) => {
           const on = match(path);
           return (
@@ -122,13 +116,16 @@ export function Dock() {
             </Link>
           );
         })}
-        <span className="ml-1">
-          <UserMenu placement="up" />
-        </span>
+        <UserMenu className="h-14 px-5 hover:bg-white/60" />
       </nav>
-      <Suspense fallback={<div className="glass-float h-[68px] flex-1 rounded-full" />}>
-        <DockSearch />
-      </Suspense>
+      {/* En Pacientes ya hay un buscador arriba, junto a la lista: no se repite aquí. */}
+      {path === '/pacientes' || path === '/dev/pacientes' ? (
+        <span className="flex-1" />
+      ) : (
+        <Suspense fallback={<div className="glass-float h-[68px] flex-1 rounded-full" />}>
+          <DockSearch />
+        </Suspense>
+      )}
       <Link
         href={plus.href}
         onClick={(e) => openInPlace(e, plus.href)}
@@ -142,7 +139,7 @@ export function Dock() {
   );
 }
 
-/** Móvil (< 768 px): barra de vidrio flotante con 3 pestañas + "+". */
+/** Móvil (< 768 px): barra de vidrio flotante con 3 pestañas, Ajustes y "+". */
 export function MobileDock() {
   const path = usePathname();
   const plus = plusAction(path);
@@ -166,6 +163,7 @@ export function MobileDock() {
             </Link>
           );
         })}
+        <UserMenu className="h-[52px] w-full" />
       </nav>
       <Link href={plus.href}
         onClick={(e) => openInPlace(e, plus.href)} aria-label={plus.label} className="btn-glow flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white no-underline">
