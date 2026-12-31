@@ -118,9 +118,14 @@ export function Dock() {
         })}
         <UserMenu className="h-14 px-5 hover:bg-white/60" />
       </nav>
-      <Suspense fallback={<div className="glass-float h-[68px] flex-1 rounded-full" />}>
-        <DockSearch />
-      </Suspense>
+      {/* En Pacientes ya hay un buscador arriba, junto a la lista: no se repite aquí. */}
+      {path === '/pacientes' || path === '/dev/pacientes' ? (
+        <span className="flex-1" />
+      ) : (
+        <Suspense fallback={<div className="glass-float h-[68px] flex-1 rounded-full" />}>
+          <DockSearch />
+        </Suspense>
+      )}
       <Link
         href={plus.href}
         onClick={(e) => openInPlace(e, plus.href)}

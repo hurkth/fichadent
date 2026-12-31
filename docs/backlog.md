@@ -19,6 +19,7 @@
 ## UX
 
 - [x] Menú inferior: las iniciales («KC») y el logo no decían qué eran. Ahora hay una pestaña **Ajustes** con nombre, también en celular; el logo pasa a Inicio (nota de Kevo, 31-dic).
+- [x] Pacientes se filtra al escribir, sin botón «Buscar», y encuentra por cualquier parte del DNI o celular y por N.º de historia (migración 0008).
 
 ## Equipo del consultorio (spec 08)
 
