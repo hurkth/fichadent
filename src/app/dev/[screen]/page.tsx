@@ -18,6 +18,7 @@ import {
   PatientHeader,
   isPatientTab,
 } from "@/components/features/patient/patient-header";
+import { OdontogramTab } from "@/components/features/odontogram/odontogram-tab";
 import { PersonalDataTab } from "@/components/features/patient/personal-data-tab";
 import { SummaryTab } from "@/components/features/patient/summary-tab";
 import { VisitsTab } from "@/components/features/patient/visits-tab";
@@ -50,6 +51,7 @@ import {
   fxAlerts,
   fxConditions,
   fxFiles,
+  fxOdontograms,
   fxPatient,
   fxPatientCards,
   fxSearchResults,
@@ -212,6 +214,9 @@ export default async function DevScreen({
             paperDate="2025-03-03T15:00:00Z"
           />
         ),
+        odontograma: (
+          <OdontogramTab patient={fxPatient} odontograms={fxOdontograms} />
+        ),
         antecedentes: (
           <ConditionsTab patientId={id} conditions={fxConditions} />
         ),
@@ -224,12 +229,14 @@ export default async function DevScreen({
           <section className="flex-1 px-4 py-4 md:px-8 md:pt-[22px] md:pb-7">
             {content}
           </section>
-          <div className="sticky bottom-[88px] z-10 border-t border-line-card bg-surface px-4 py-3 md:hidden">
-            <ButtonLink href="#" className="min-h-14 w-full text-[17px]">
-              <Plus className="size-5" aria-hidden />
-              Nueva visita
-            </ButtonLink>
-          </div>
+          {tab !== "odontograma" ? (
+            <div className="sticky bottom-[88px] z-10 border-t border-line-card bg-surface px-4 py-3 md:hidden">
+              <ButtonLink href="#" className="min-h-14 w-full text-[17px]">
+                <Plus className="size-5" aria-hidden />
+                Nueva visita
+              </ButtonLink>
+            </div>
+          ) : null}
         </main>
       );
       break;

@@ -1,0 +1,30 @@
+# Spec 09 · Odontograma
+
+> Estado: **implementado** en `feat/odontograma`. Requiere la migración 0009, **sin aplicar** en el proyecto `fichadent`.
+> Pide: feedback de las odontólogas (31-dic-2026), «llenarlo tal cual el formato oficial».
+
+## 1. Base
+
+NTS N.° 188-MINSA/DGIESP-2022 (RM 559-2022/MINSA). No se pudo descargar el PDF oficial: las reglas salen de una
+transcripción de la norma de 2022 y del PDF de la de 2019 (NTS 150). **Una odontóloga debe validar siglas, símbolos y colores.**
+
+| De la norma de 2022 | Solo de la de 2019 (confirmar) |
+|---|---|
+| Ausente DNE/DEX/DAO, coronas CM/CF/CMC/CV/CLM, restauraciones, colores, casi todos los símbolos | Caries MB/CE/CD/CDP con su detalle, defectos del esmalte, desgaste, posición, transposición, pulpotomía |
+
+Movilidad: se ofrecen grados 1 a 3. Sellante: la norma de 2022 menciona una sigla que no se pudo leer; por ahora solo se dibuja.
+
+## 2. Reglas
+
+1. Un **inicial** por paciente y los de **evolución** que hagan falta. El nuevo parte de lo último registrado.
+2. Un solo borrador abierto a la vez. Lo edita todo el equipo; lo cierra un odontólogo o el titular.
+3. **Cerrado no se modifica ni se borra.** Lo impide la base (trigger), no solo la pantalla.
+4. Azul: buen estado o no patológico. Rojo: mal estado, temporal o patológico. El gráfico, en negro.
+5. Cada permanente tiene 2 recuadros y cada temporal, 1. Si no alcanzan, el último junta las siglas.
+6. Si dos personas editan a la vez, la segunda recibe un aviso y no pisa lo guardado.
+
+## 3. Código
+
+- `src/lib/odontogram.ts`: hallazgos, caras y validación. La usan la pantalla y el servidor.
+- `src/components/features/odontogram/`: gráfico (SVG), panel de la pieza, pestaña y hoja A4.
+- `supabase/migrations/0009_odontograma.sql` y `supabase/tests/odontograma.sql`.

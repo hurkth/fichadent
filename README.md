@@ -17,13 +17,13 @@ Cada consultorio se registra, prueba 5 días gratis y solo ve sus propios pacien
 | Historias en papel | Aviso "Te ayudamos a digitalizarlas" con WhatsApp de Fichadent (servicio, no pantalla) |
 | Prueba | Aviso de días restantes; al vencer no se bloquea nada (se activa a mano) |
 
-Fuera del MVP: cobros, recordatorios automáticos, odontograma, firma digital, OCR, web pública.
+Fuera del MVP: cobros, recordatorios automáticos, firma digital, OCR, web pública.
 
 ## Puesta en marcha
 
 ### 1. Supabase (proyecto nuevo, región São Paulo)
 
-1. SQL Editor → ejecutar en orden todos los archivos de `supabase/migrations/` (0001 a 0008).
+1. SQL Editor → ejecutar en orden todos los archivos de `supabase/migrations/` (0001 a 0009).
 2. Authentication → Providers → Email → **desactivar "Confirm email"** mientras no haya SMTP propio
    (el correo de Supabase por defecto envía muy pocos mensajes por hora). Si se deja activo, el registro muestra "Revisa tu correo".
 3. Authentication → URL Configuration → Site URL = dominio de la app (y `http://localhost:3000` en Redirect URLs).

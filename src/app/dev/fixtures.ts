@@ -2,7 +2,8 @@
  * Datos de ejemplo para /dev/* (solo desarrollo). Copian los del diseño
  * para comparar pantalla a pantalla sin conectar Supabase.
  */
-import type { AgendaItem, ClinicSession, FileWithUrl, Patient, PatientCard, PatientCondition, Service, VisitWithTreatments } from '@/types/domain';
+import type { AgendaItem, ClinicSession, FileWithUrl, Patient, PatientCard, PatientCondition, Service, VisitWithTreatments, Odontogram } from '@/types/domain';
+import type { Finding } from '@/lib/odontogram';
 
 const now = '2026-10-05T14:00:00Z';
 const clinic = '00000000-0000-0000-0000-00000000c111';
@@ -235,3 +236,30 @@ export const fxAgenda: AgendaItem[] = [
   ap(12, '2026-10-14', '09:00', 30, 'José Luis Condori', 'scheduled', 'Control'),
   ap(13, '2026-10-21', '16:30', 30, 'Rosa Elvira Quispe Mamani', 'scheduled', 'Control'),
 ].map((a, i) => ({ ...a, doctor_id: uid(i % 3 === 1 ? 901 : 900) }));
+
+/** Uno cerrado y uno abierto con todos los símbolos de la norma repartidos. */
+const f = (n: number, code: Finding['code'], tooth: string, state: Finding['state'], extra: Partial<Finding> = {}): Finding => ({ id: `f${n}`, code, tooth, state, ...extra });
+const fxInitial: Finding[] = [
+  f(1, 'caries', '16', 'bad', { option: 'CD', surfaces: ['O', 'M'] }),
+  f(2, 'restoration', '26', 'good', { option: 'R', surfaces: ['O'] }),
+  f(3, 'absent', '46', 'good', { option: 'DEX' }),
+];
+export const fxOdontograms: Odontogram[] = [
+  { id: uid(950), clinic_id: clinic, patient_id: uid(1), kind: 'initial', findings: fxInitial, specifications: null, observations: null, closed_at: '2025-03-03T16:00:00Z', closed_by: uid(900), created_by: uid(900), created_at: '2025-03-03T15:00:00Z', updated_at: '2025-03-03T16:00:00Z' },
+  {
+    id: uid(951), clinic_id: clinic, patient_id: uid(1), kind: 'evolution', specifications: 'Pieza 16: caries profunda, sensibilidad al frío.', observations: null,
+    closed_at: null, closed_by: null, created_by: uid(900), created_at: '2026-12-20T15:00:00Z', updated_at: '2026-12-20T16:00:00Z',
+    findings: [
+      ...fxInitial,
+      f(4, 'mobility', '16', 'bad', { option: 'M1' }), f(5, 'pulp', '15', 'good', { option: 'TC' }), f(6, 'crown', '15', 'good', { option: 'CMC' }),
+      f(7, 'impacted', '18', 'good'), f(8, 'fracture', '11', 'bad', { option: 'ambas' }), f(9, 'diastema', '11', 'good', { to: '21' }),
+      f(10, 'erupting', '28', 'good'), f(11, 'peg', '22', 'good'), f(12, 'gemination', '13', 'good'), f(13, 'extruded', '27', 'good'), f(14, 'intruded', '17', 'good'),
+      f(15, 'rotated', '23', 'good', { option: 'mesial' }), f(16, 'post', '24', 'bad'), f(17, 'temp_restoration', '25', 'bad', { surfaces: ['O', 'D'] }),
+      f(18, 'fixed_prosthesis', '45', 'good', { to: '47' }), f(19, 'removable_prosthesis', '34', 'bad', { to: '37' }), f(20, 'fixed_ortho', '43', 'good', { to: '33' }),
+      f(21, 'sealant', '38', 'good'), f(22, 'temp_crown', '44', 'bad'), f(23, 'root', '48', 'bad'), f(24, 'implant', '36', 'good'),
+      f(25, 'caries', '75', 'bad', { option: 'CE', surfaces: ['O'] }), f(26, 'absent', '51', 'good', { option: 'DAO' }), f(27, 'pulp', '85', 'good', { option: 'PP' }),
+      f(28, 'fusion', '71', 'good', { to: '72' }), f(29, 'supernumerary', '12', 'good', { to: '11' }), f(30, 'removable_ortho', '55', 'good', { to: '65' }),
+      f(31, 'worn', '31', 'bad', { surfaces: ['O'] }), f(32, 'transposition', '33', 'good', { to: '34' }), f(33, 'restoration', '16', 'bad', { option: 'AM', surfaces: ['D'] }),
+    ],
+  },
+];

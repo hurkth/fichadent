@@ -289,6 +289,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      /** Odontogramas (0009). Cerrado = inalterable. */
+      odontograms: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          patient_id: string;
+          kind: 'initial' | 'evolution';
+          findings: Json;
+          specifications: string | null;
+          observations: string | null;
+          closed_at: string | null;
+          closed_by: string | null;
+          created_by: string | null;
+        } & Timestamps;
+        Insert: { patient_id: string; kind?: 'initial' | 'evolution'; findings?: Json };
+        Update: { findings?: Json; specifications?: string | null; observations?: string | null; closed_at?: string | null };
+        Relationships: [];
+      };
       /** Textos editables de la landing de Fichadent (0004). */
       site_content: {
         Row: { key: string; value: Json; updated_at: string; updated_by: string | null };

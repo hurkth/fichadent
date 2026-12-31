@@ -4,9 +4,12 @@ import type { ZodError } from 'zod';
 /** Traduce errores de Postgres/Supabase a mensajes para el doctor. */
 export function dbErrorMessage(error: Pick<PostgrestError, 'code' | 'message'>): string {
   if (error.code === '23505' && error.message.includes('dni')) return 'Ya existe un paciente con ese DNI.';
-  if (error.code === '23505') return 'Ese registro ya existe.';
   if (error.code === '23514' && error.message.includes('appointments_time_order')) return 'La hora de fin debe ser después del inicio.';
   if (error.code === '23514' && error.message.includes('appointments_who')) return 'Elige un paciente o escribe el nombre.';
+  if (error.message?.includes('odontograma cerrado')) return 'Este odontograma ya está cerrado. Crea uno nuevo para registrar cambios.';
+  if (error.message?.includes('solo un odontólogo')) return 'Solo un odontólogo puede cerrar el odontograma.';
+  if (error.message?.includes('odontograms_one_')) return 'Ya hay un odontograma abierto para este paciente. Recarga la página.';
+  if (error.code === '23505') return 'Ese registro ya existe.';
   if (error.message?.includes('doctor_id')) return 'Elige un odontólogo con acceso al consultorio.';
   if (error.code === '23514') return 'Hay un dato con formato no válido.';
   if (error.code === '42501') return 'No tienes permiso para hacer esto.';
