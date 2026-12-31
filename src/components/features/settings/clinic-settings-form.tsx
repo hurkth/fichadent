@@ -90,7 +90,7 @@ export function ClinicSettingsForm({ session }: { session: ClinicSession }) {
           <ClinicLogo url={clinic.logoUrl} name={clinic.name} size={96} />
           <div className="flex flex-col gap-3">
             <p className="m-0 max-w-[360px] text-[15px] leading-snug font-semibold text-ink-muted">
-              Se muestra en el menú. Usa una imagen cuadrada (JPG o PNG).
+              Se muestra en Inicio y en tu web. Usa una imagen cuadrada (JPG o PNG).
             </p>
             <div className="flex flex-wrap gap-2.5">
               <Button variant="secondary" size="sm" loading={logoBusy} onClick={() => fileRef.current?.click()}>

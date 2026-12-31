@@ -16,6 +16,10 @@
 - [ ] **Supabase gratis**: puede pausar proyectos con poca actividad en 7 días y no permite descargar copias de seguridad.
       Resolver antes de que un consultorio cargue pacientes reales.
 
+## UX
+
+- [x] Menú inferior: las iniciales («KC») y el logo no decían qué eran. Ahora hay una pestaña **Ajustes** con nombre, también en celular; el logo pasa a Inicio (nota de Kevo, 31-dic).
+
 ## Equipo del consultorio (spec 08)
 
 - [ ] Una cuenta en varios consultorios. Hoy un correo pertenece a uno solo.
