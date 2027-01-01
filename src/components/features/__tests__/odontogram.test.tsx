@@ -4,11 +4,15 @@ import { ClinicProvider } from '@/components/shared/clinic-context';
 import { Toaster } from '@/components/ui/toast';
 import { fxOdontograms, fxPatient, fxSession } from '@/app/dev/fixtures';
 import type { ClinicRole, Odontogram } from '@/types/domain';
+import { VisitForm } from '../visit/visit-form';
 import { OdontogramTab } from '../odontogram/odontogram-tab';
 
 const start = vi.hoisted(() => vi.fn());
 const save = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/odontograms', () => ({ startOdontogram: start, saveOdontogram: save }));
+const notes = vi.hoisted(() => vi.fn());
+const visit = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/odontograms', () => ({ startOdontogram: start, saveOdontogram: save, saveBoxNotes: notes }));
+vi.mock('@/lib/actions/visits', () => ({ createVisit: visit }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 const [closed, open] = fxOdontograms as [Odontogram, Odontogram];
@@ -63,4 +67,34 @@ it('la asistente edita, pero no cierra', () => {
 it('sin la tabla en la base no falla', () => {
   show(null);
   expect(screen.getByText('Odontograma en preparación')).toBeInTheDocument();
+});
+
+const write = (label: string, text: string) => {
+  fireEvent.click(screen.getAllByRole('button', { name: label }).at(-1)!);
+  const dialog = screen.getByRole('dialog', { name: /^Recuadro de la pieza/ });
+  expect(within(dialog).getByLabelText('Letras o siglas')).toHaveFocus();
+  fireEvent.change(within(dialog).getByLabelText('Letras o siglas'), { target: { value: text } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Listo' }));
+};
+
+it('escribe en un recuadro y lo guarda en el odontograma', async () => {
+  show([{ ...open, findings: [] }]);
+  write('Recuadro 2 de la pieza 16', 'ab');
+  expect(screen.getAllByRole('button', { name: 'Recuadro 2 de la pieza 16: AB' }).length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  await waitFor(() => expect(save).toHaveBeenCalled());
+  expect(save.mock.calls[0]![3].findings).toEqual([expect.objectContaining({ code: 'note', tooth: '16', box: 1, text: 'AB' })]);
+});
+
+it('en Nueva visita, los recuadros se guardan antes que la visita; si fallan, la visita no se crea', async () => {
+  notes.mockReset().mockResolvedValueOnce({ ok: false, error: 'Sin conexión' }).mockResolvedValue({ ok: true });
+  visit.mockReset().mockResolvedValue({ ok: true, data: { id: 'v', count: 0 } });
+  render(<Toaster><ClinicProvider value={{ ...fxSession, team: fxSession.team.slice(0, 1) }}><VisitForm patient={{ id: 'p', name: 'Rosa', shortName: 'Rosa', record_number: 'HC-1' }} alerts={[]} services={[]} findings={closed.findings} /></ClinicProvider></Toaster>);
+  write('Recuadro 1 de la pieza 55', 'x');
+  fireEvent.click(screen.getAllByRole('button', { name: 'Guardar visita' }).at(-1)!);
+  expect(await screen.findByText('Sin conexión')).toBeInTheDocument();
+  expect(visit).not.toHaveBeenCalled();
+  fireEvent.click(screen.getAllByRole('button', { name: 'Guardar visita' }).at(-1)!);
+  await waitFor(() => expect(visit).toHaveBeenCalledTimes(1));
+  expect(notes).toHaveBeenLastCalledWith('p', [{ tooth: '55', box: 0, text: 'X', state: 'good' }]);
 });

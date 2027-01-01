@@ -16,6 +16,9 @@ export interface Finding {
   surfaces?: Surface[];
   /** Variante: sigla (MB, AM, CM…) o detalle (corona/raíz). */
   option?: string;
+  /** Solo en `note`: lo escrito a mano y en qué recuadro (0 = el más cercano al diente). */
+  text?: string;
+  box?: number;
   state: FindingState;
 }
 
@@ -28,7 +31,7 @@ interface FindingOption {
 
 export interface FindingDef {
   label: string;
-  group: 'Frecuentes' | 'Restauración y prótesis' | 'Esmalte y desgaste' | 'Posición y erupción' | 'Forma y número' | 'Ortodoncia';
+  group: 'Frecuentes' | 'Restauración y prótesis' | 'Esmalte y desgaste' | 'Posición y erupción' | 'Forma y número' | 'Ortodoncia' | 'Recuadro';
   /** 'choose' = se pregunta buen o mal estado. */
   state: FindingState | 'choose';
   options?: FindingOption[];
@@ -86,6 +89,9 @@ export const FINDINGS = {
 
   fixed_ortho: { label: 'Aparato fijo', group: 'Ortodoncia', state: 'choose', span: 'range' },
   removable_ortho: { label: 'Aparato removible', group: 'Ortodoncia', state: 'choose', span: 'arch' },
+
+  /** Texto libre en un recuadro. No sale en la lista de hallazgos: se escribe tocando el recuadro. */
+  note: { label: 'Recuadro', group: 'Recuadro', state: 'choose' },
 } satisfies Record<string, FindingDef>;
 
 export type FindingCode = keyof typeof FINDINGS;
@@ -147,6 +153,7 @@ export function siglasOf(findings: Finding[], tooth: string): { text: string; st
 
 /** "Caries en dentina · Oclusal, Mesial" */
 export function describeFinding(f: Finding): string {
+  if (f.code === 'note') return `Recuadro: ${f.text}`;
   const def = findingDef(f.code);
   const opt = def.options?.find((x) => x.value === f.option);
   const parts = [
@@ -158,11 +165,45 @@ export function describeFinding(f: Finding): string {
   return parts.filter(Boolean).join(' · ');
 }
 
+export const NOTE_MAX = 6;
+/** Recuadros por pieza: 2 en permanentes, 1 en temporales. */
+export const boxCount = (tooth: string) => (isTemporaryTooth(tooth) ? 1 : 2);
+
+export interface BoxNote {
+  tooth: string;
+  box: number;
+  /** Vacío = borrar lo escrito. */
+  text: string;
+  state: FindingState;
+}
+
+/** Escribe, reemplaza o borra el texto de un recuadro. */
+export function setBoxNote(list: Finding[], n: BoxNote): Finding[] {
+  const rest = list.filter((f) => !(f.code === 'note' && f.tooth === n.tooth && f.box === n.box));
+  const text = n.text.trim();
+  return text ? [...rest, { id: `n${n.tooth}-${n.box}`, code: 'note', tooth: n.tooth, box: n.box, text, state: n.state }] : rest;
+}
+
+/** Contenido de cada recuadro: lo escrito a mano manda; las siglas ocupan los libres y el último junta el resto. */
+export function boxesOf(findings: Finding[], tooth: string): { text: string; state: FindingState }[][] {
+  const boxes = Array.from({ length: boxCount(tooth) }, (_, i) =>
+    findings.filter((f) => f.code === 'note' && f.tooth === tooth && f.box === i).map((f) => ({ text: f.text ?? '', state: f.state })),
+  );
+  const free = boxes.filter((b) => !b.length);
+  const siglas = siglasOf(findings, tooth);
+  siglas.forEach((s, i) => (free[i] ?? free.at(-1) ?? boxes.at(-1)!).push(s));
+  return boxes;
+}
+
 /** null = válido. Se usa en la pantalla y en el servidor. */
 export function findingError(f: Finding): string | null {
   const def = FINDINGS[f.code] as FindingDef | undefined;
   if (!def) return 'Elige un hallazgo.';
   if (!isValidFdi(f.tooth)) return 'La pieza no es válida.';
+  if (f.code === 'note') {
+    if (!f.text?.trim() || f.text.length > NOTE_MAX) return `Escribe entre 1 y ${NOTE_MAX} caracteres en el recuadro.`;
+    if (f.box === undefined || f.box < 0 || f.box >= boxCount(f.tooth)) return 'El recuadro no es válido.';
+  } else if (f.text !== undefined || f.box !== undefined) return 'Este hallazgo no lleva texto.';
   if (def.options ? !def.options.some((x) => x.value === f.option) : f.option !== undefined) return def.options ? 'Elige una opción.' : 'La opción no corresponde.';
   if (def.surfaces ? !f.surfaces?.length : Boolean(f.surfaces?.length)) return def.surfaces ? 'Marca al menos una cara del diente.' : 'Este hallazgo no lleva caras.';
   if (def.state !== 'choose' && f.state !== def.state) return 'El color no corresponde al hallazgo.';

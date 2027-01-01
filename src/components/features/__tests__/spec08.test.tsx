@@ -14,6 +14,7 @@ import { SignUpForm } from '../auth/sign-up-form';
 const createVisit = vi.hoisted(() => vi.fn());
 const inviteMember = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/visits', () => ({ createVisit }));
+vi.mock('@/lib/actions/odontograms', () => ({ saveBoxNotes: vi.fn() }));
 vi.mock('@/lib/actions/auth', () => ({ signUp: vi.fn() }));
 vi.mock('@/lib/actions/team', () => ({ inviteMember, revokeInvite: vi.fn(), setMember: vi.fn() }));
 vi.mock('@/lib/actions/appointments', () => ({ createAppointment: vi.fn(), updateAppointment: vi.fn(), deleteAppointment: vi.fn(), setAppointmentStatus: vi.fn() }));
