@@ -20,6 +20,7 @@ import { VISIT_REASONS } from '@/lib/constants';
 import { formatCompactDate, formatSoles, pluralize, todayISO } from '@/lib/format';
 import { defaultDoctor } from '@/lib/team';
 import { teethLabel } from '@/lib/teeth';
+import type { Finding } from '@/lib/odontogram';
 import type { DraftTreatment, Service } from '@/types/domain';
 import { TreatmentBuilder } from './treatment-builder';
 
@@ -27,6 +28,7 @@ export interface VisitFormProps {
   patient: { id: string; name: string; shortName: string; record_number: string };
   alerts: string[];
   services: (Pick<Service, 'id' | 'name' | 'category' | 'requires_tooth' | 'sort_order'> & { price?: number | null })[];
+  findings?: Finding[];
   appointmentId?: string | null;
   /** Odontólogo de la cita, si viene de una. */
   appointmentDoctorId?: string | null;
@@ -35,7 +37,7 @@ export interface VisitFormProps {
 const FORM_ID = 'visit-form';
 
 /** F06 · Fecha, motivo y tratamientos de la visita. */
-export function VisitForm({ patient, alerts, services, appointmentId, appointmentDoctorId }: VisitFormProps) {
+export function VisitForm({ patient, alerts, services, findings, appointmentId, appointmentDoctorId }: VisitFormProps) {
   const router = useRouter();
   const toast = useToast();
   const today = todayISO();
@@ -182,7 +184,7 @@ export function VisitForm({ patient, alerts, services, appointmentId, appointmen
           ) : null}
         </Card>
 
-        <TreatmentBuilder services={services} onAdd={(t) => setItems((list) => [...list, t])} onPendingChange={setPending} />
+        <TreatmentBuilder services={services} findings={findings} odontogramHref={`${back}?tab=odontograma`} onAdd={(t) => setItems((list) => [...list, t])} onPendingChange={setPending} />
 
         <Card as="section" className="flex flex-col gap-2 p-5 md:px-6">
           <label htmlFor="visit-notes" className="field-label">

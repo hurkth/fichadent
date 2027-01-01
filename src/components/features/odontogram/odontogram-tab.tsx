@@ -9,7 +9,6 @@ import { ChipGroup } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/input';
 import { Pill } from '@/components/ui/pill';
-import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useToast } from '@/components/ui/toast';
 import { useClinic, useTeam } from '@/components/shared/clinic-context';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -18,16 +17,10 @@ import { saveOdontogram, startOdontogram } from '@/lib/actions/odontograms';
 import { formatDate } from '@/lib/format';
 import { addFinding, describeFinding, type Finding, type Surface } from '@/lib/odontogram';
 import type { Odontogram, Patient } from '@/types/domain';
-import { INK, OdontogramChart, type Quadrant } from './chart';
+import { INK } from './chart';
 import { PrintSheet, sortFindings } from './print-sheet';
+import { ResponsiveChart } from './responsive-chart';
 import { ToothDialog } from './tooth-dialog';
-
-const QUADRANTS: { value: Quadrant; label: string }[] = [
-  { value: 'sup-der', label: 'Superior derecha' },
-  { value: 'sup-izq', label: 'Superior izquierda' },
-  { value: 'inf-der', label: 'Inferior derecha' },
-  { value: 'inf-izq', label: 'Inferior izquierda' },
-];
 
 export interface OdontogramTabProps {
   patient: Patient;
@@ -105,7 +98,6 @@ function OdontogramEditor({ patient, odontogram: o, onStartNew, starting }: { pa
   const [specifications, setSpecifications] = useState(o.specifications ?? '');
   const [observations, setObservations] = useState(o.observations ?? '');
   const [dirty, setDirty] = useState(false);
-  const [quadrant, setQuadrant] = useState<Quadrant>('sup-der');
   const [target, setTarget] = useState<{ tooth: string; surface: Surface | null } | null>(null);
   const [closing, setClosing] = useState(false);
 
@@ -167,15 +159,7 @@ function OdontogramEditor({ patient, odontogram: o, onStartNew, starting }: { pa
 
         {!closed ? <p className="m-0 text-[15px] font-medium text-ink-muted">Toca un diente, o una de sus caras, y elige lo que encontraste.</p> : null}
 
-        <div className="flex flex-col gap-3 md:hidden">
-          <SegmentedControl label="Parte de la boca" stretch options={QUADRANTS} value={quadrant} onChange={setQuadrant} className="grid grid-cols-2 rounded-[26px]" />
-          <div className="rounded-2xl bg-white p-1.5">
-            <OdontogramChart findings={findings} quadrant={quadrant} onPick={pick} className="block w-full" />
-          </div>
-        </div>
-        <div className="hidden rounded-2xl bg-white p-3 md:block">
-          <OdontogramChart findings={findings} onPick={pick} className="mx-auto block w-full max-w-[980px]" />
-        </div>
+        <ResponsiveChart findings={findings} onPick={pick} />
         <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-ink-muted">
           <span className="flex items-center gap-2">
             <span aria-hidden className="size-3 rounded-full" style={{ background: INK.good }} />

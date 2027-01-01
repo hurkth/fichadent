@@ -55,31 +55,36 @@ function PickerHarness({ onChange }: { onChange: (t: string[]) => void }) {
   );
 }
 
+/** El gráfico está dos veces (por cuadrantes y completo); el CSS muestra uno. El último es el completo. */
+const tooth = (n: string) => screen.getAllByRole('button', { name: `Pieza ${n}` }).at(-1)!;
+
 describe('ToothPicker', () => {
   it('permite elegir varias piezas y muestra el resumen', () => {
     const onChange = vi.fn();
     render(<PickerHarness onChange={onChange} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Pieza 15' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Pieza 24' }));
+    fireEvent.click(tooth('15'));
+    fireEvent.click(tooth('24'));
     expect(onChange).toHaveBeenLastCalledWith(['15', '24']);
     expect(screen.getByText('Piezas 15, 24')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Pieza 15' })).toHaveAttribute('aria-pressed', 'true');
+    expect(tooth('15')).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('boca completa limpia las piezas', () => {
     const onChange = vi.fn();
     render(<PickerHarness onChange={onChange} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Pieza 46' }));
+    fireEvent.click(tooth('46'));
     fireEvent.click(screen.getByText('Sin pieza específica (boca completa)'));
     expect(onChange).toHaveBeenLastCalledWith([]);
     expect(screen.getByText('Boca completa')).toBeInTheDocument();
   });
 
-  it('cambia a dentición temporal', () => {
-    render(<PickerHarness onChange={() => undefined} />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Temporal' }));
-    expect(screen.getByRole('button', { name: 'Pieza 55' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Pieza 18' })).not.toBeInTheDocument();
+  it('muestra permanentes y temporales a la vez', () => {
+    const onChange = vi.fn();
+    render(<PickerHarness onChange={onChange} />);
+    for (const t of ['18', '28', '38', '48', '55', '65', '75', '85']) expect(tooth(t)).toBeInTheDocument();
+    fireEvent.click(tooth('55'));
+    fireEvent.click(tooth('16'));
+    expect(onChange).toHaveBeenLastCalledWith(['55', '16']);
   });
 });
 

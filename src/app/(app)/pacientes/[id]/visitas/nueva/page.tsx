@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { VisitForm } from '@/components/features/visit/visit-form';
 import { getAppointmentDoctor } from '@/lib/data/appointments';
 import { getServicesCatalog } from '@/lib/data/catalogs';
+import { getOdontograms } from '@/lib/data/odontograms';
 import { getPatient, getPatientAlerts } from '@/lib/data/patients';
 import { fullName, shortName } from '@/lib/format';
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: 'Nueva visita' };
 /** F06 · Nueva visita. `?cita=` llega desde la agenda (fase 2). */
 export default async function NewVisitPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cita?: string }> }) {
   const [{ id }, { cita }] = await Promise.all([params, searchParams]);
-  const [patient, alerts, services, doctorId] = await Promise.all([getPatient(id), getPatientAlerts(id), getServicesCatalog(), getAppointmentDoctor(cita)]);
+  const [patient, alerts, services, doctorId, odontograms] = await Promise.all([getPatient(id), getPatientAlerts(id), getServicesCatalog(), getAppointmentDoctor(cita), getOdontograms(id)]);
   if (!patient) notFound();
 
   return (
@@ -20,6 +21,7 @@ export default async function NewVisitPage({ params, searchParams }: { params: P
         patient={{ id, name: fullName(patient), shortName: shortName(patient), record_number: patient.record_number }}
         alerts={alerts}
         services={services}
+        findings={odontograms?.at(-1)?.findings}
         appointmentId={cita ?? null}
         appointmentDoctorId={doctorId}
       />

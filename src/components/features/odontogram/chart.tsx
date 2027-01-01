@@ -75,17 +75,23 @@ export function Crown({ tooth, h, findings, clip }: { tooth: string; h: number; 
   const faces = SIDES.map((side) => ({ side, surface: surfaceAt(side, tooth) }))
     // Las caras con contorno rojo se dibujan al final para que no las tape la vecina.
     .sort((a, b) => Number(faceStyle(findings, a.surface).stroke !== undefined) - Number(faceStyle(findings, b.surface).stroke !== undefined));
+  const rx = h * (isAnterior(tooth) ? 0.92 : 0.55);
+  const k = h * 0.45;
   return (
     <>
       <clipPath id={clip}>
-        <rect x={-h} y={-h} width={h * 2} height={h * 2} rx={h * 0.5} />
+        <rect x={-h} y={-h} width={h * 2} height={h * 2} rx={rx} />
       </clipPath>
       <g clipPath={`url(#${clip})`} stroke="#111" strokeWidth={h > 30 ? 1.6 : 1}>
         {faces.map(({ side, surface }) => (
           <polygon key={side} data-surface={surface} points={facePoints(side, h, isAnterior(tooth))} {...faceStyle(findings, surface)} />
         ))}
       </g>
-      <rect x={-h} y={-h} width={h * 2} height={h * 2} rx={h * 0.5} fill="none" stroke="#111" strokeWidth={h > 30 ? 2 : 1.3} pointerEvents="none" />
+      {/* Surcos: cruz en molares, línea en premolares. */}
+      {isAnterior(tooth) ? null : (
+        <path d={`M${-k},0 H${k}${isMolar(tooth) ? ` M0,${-k} V${k}` : ''}`} stroke="#111" strokeWidth={h > 30 ? 1.4 : 0.9} pointerEvents="none" />
+      )}
+      <rect x={-h} y={-h} width={h * 2} height={h * 2} rx={rx} fill="none" stroke="#111" strokeWidth={h > 30 ? 2 : 1.3} pointerEvents="none" />
     </>
   );
 }
@@ -102,7 +108,9 @@ function RootShape({ tooth, h, base, apex }: { tooth: string; h: number; base: n
     <>
       {Array.from({ length: n }, (_, i) => {
         const x0 = -h + 2 + w * i;
-        return <path key={i} d={`M${x0},${base} L${x0 + w / 2},${apex} L${x0 + w},${base}`} fill="#fff" stroke="#111" strokeWidth={1.1} strokeLinejoin="round" />;
+        // Segunda raíz de 14 y 24 (la mesial), punteada como en el formato.
+        const dashed = (tooth === '14' && i === 1) || (tooth === '24' && i === 0);
+        return <path key={i} d={`M${x0},${base} L${x0 + w / 2},${apex} L${x0 + w},${base}`} fill="#fff" stroke="#111" strokeWidth={1.1} strokeLinejoin="round" strokeDasharray={dashed ? '2 2.5' : undefined} />;
       })}
     </>
   );
@@ -260,11 +268,13 @@ export interface OdontogramChartProps {
   quadrant?: Quadrant;
   /** Sin esto, el gráfico es de solo lectura. */
   onPick?: (tooth: string, surface: Surface | null) => void;
+  /** Piezas elegidas (al registrar un tratamiento). */
+  selected?: string[];
   className?: string;
 }
 
 /** Odontograma con el formato de la norma: recuadros, piezas permanentes y temporales. */
-export function OdontogramChart({ findings, quadrant, onPick, className }: OdontogramChartProps) {
+export function OdontogramChart({ findings, quadrant, onPick, selected, className }: OdontogramChartProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const shown = quadrant
     ? ALL.filter((t) => (quadrant.startsWith('sup') ? isUpper(t) : !isUpper(t)) && (quadrant.endsWith('der') ? isChartLeft(t) : !isChartLeft(t)))
@@ -300,6 +310,7 @@ export function OdontogramChart({ findings, quadrant, onPick, className }: Odont
                     role: 'button',
                     tabIndex: 0,
                     'aria-label': `Pieza ${tooth}${count ? `, ${count} ${count === 1 ? 'hallazgo' : 'hallazgos'}` : ''}`,
+                    'aria-pressed': selected ? selected.includes(tooth) : undefined,
                     onClick: pick,
                     onKeyDown: (e: KeyboardEvent) => {
                       if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -310,7 +321,7 @@ export function OdontogramChart({ findings, quadrant, onPick, className }: Odont
                   }
                 : { 'aria-hidden': true })}
             >
-              <rect x={g.x - CELL / 2 + 1} y={top} width={CELL - 2} height={bottom - top} rx={8} fill="transparent" />
+              <rect x={g.x - CELL / 2 + 1} y={top} width={CELL - 2} height={bottom - top} rx={8} {...(selected?.includes(tooth) ? { fill: 'var(--color-brand-500)', fillOpacity: 0.28, stroke: 'var(--color-brand-700)', strokeWidth: 2.4 } : { fill: 'transparent' })} />
               <text x={g.x} y={g.numberY} fontSize={14} fontWeight={700} fill="#111" textAnchor="middle" dominantBaseline="central">
                 {tooth}
               </text>

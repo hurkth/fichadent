@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -10,6 +11,7 @@ import { ServicePicker } from '@/components/shared/service-picker';
 import { ToothPicker } from '@/components/shared/tooth-picker';
 import { TREATMENT_STATUS, TREATMENT_STATUS_ORDER } from '@/lib/constants';
 import { formatSoles, parseSoles } from '@/lib/format';
+import type { Finding } from '@/lib/odontogram';
 import type { DraftTreatment, Service, TreatmentStatus } from '@/types/domain';
 
 type ServiceOption = Pick<Service, 'id' | 'name' | 'category' | 'requires_tooth' | 'sort_order'> & { price?: number | null };
@@ -26,10 +28,15 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 /** 4 pasos: servicio → pieza(s) FDI → estado → notas → Agregar. */
 export function TreatmentBuilder({
   services,
+  findings,
+  odontogramHref,
   onAdd,
   onPendingChange,
 }: {
   services: ServiceOption[];
+  /** Último odontograma del paciente, como referencia. */
+  findings?: Finding[];
+  odontogramHref?: string;
   onAdd: (t: DraftTreatment) => void;
   /** Servicio elegido que todavía no se agrega a la visita (null si no hay). */
   onPendingChange?: (serviceName: string | null) => void;
@@ -99,7 +106,7 @@ export function TreatmentBuilder({
 
       <div className="flex flex-col gap-3">
         <Step n={2}>
-          Pieza dental <span className="font-semibold text-ink-muted">· FDI · puedes elegir varias</span>
+          Pieza dental <span className="font-semibold text-ink-muted">· toca una o varias</span>
         </Step>
         <ToothPicker
           value={teeth}
@@ -112,8 +119,18 @@ export function TreatmentBuilder({
             setWholeMouth(w);
             setError(undefined);
           }}
+          findings={findings}
           error={error}
         />
+        {odontogramHref ? (
+          <p className="m-0 text-sm font-medium text-ink-muted">
+            ¿Encontraste caries u otro hallazgo? Márcalo en el{' '}
+            <Link href={odontogramHref} className="font-bold text-brand-700 underline">
+              odontograma del paciente
+            </Link>
+            .
+          </p>
+        ) : null}
       </div>
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
