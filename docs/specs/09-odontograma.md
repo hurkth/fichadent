@@ -22,6 +22,8 @@ Movilidad: se ofrecen grados 1 a 3. Sellante: la norma de 2022 menciona una sigl
 4. Azul: buen estado o no patológico. Rojo: mal estado, temporal o patológico. El gráfico, en negro.
 5. Cada permanente tiene 2 recuadros y cada temporal, 1. Si no alcanzan, el último junta las siglas.
 6. Si dos personas editan a la vez, la segunda recibe un aviso y no pisa lo guardado.
+7. En **Nueva visita › Agregar tratamiento**, las piezas se eligen tocando el mismo gráfico (reemplaza la cuadrícula de números).
+   Muestra de fondo los hallazgos del último odontograma; ahí solo se eligen piezas, no se editan hallazgos.
 
 ## 3. Código
 

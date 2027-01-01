@@ -284,6 +284,7 @@ export default async function DevScreen({
             }}
             alerts={fxAlerts}
             services={fxServices}
+            findings={fxOdontograms[0]?.findings}
           />
         </main>
       );
