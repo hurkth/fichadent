@@ -39,22 +39,31 @@ export interface PaintDialogProps {
   brush: Brush;
   onBrush: (b: Brush) => void;
   onPaint: (p: Paint) => void;
+  /** Otra cosa que se puede hacer con la pieza (elegirla, marcar un hallazgo). */
+  action?: { label: string; onClick: () => void };
   onClose: () => void;
 }
 
-/** La pieza en grande: en el gráfico, sus sectores son más chicos que un dedo. */
-export function PaintDialog({ tooth, findings, brush, onBrush, onPaint, onClose }: PaintDialogProps) {
+/** Al tocar una pieza se abre en grande: en el gráfico, sus sectores son más chicos que un dedo. */
+export function PaintDialog({ tooth, findings, brush, onBrush, onPaint, action, onClose }: PaintDialogProps) {
   const painted = partsOf(tooth).filter((p) => paintOf(findings, tooth, p));
   return (
     <Dialog
       open
       onClose={onClose}
-      title={`Pintar la pieza ${tooth}`}
+      title={`Pieza ${tooth}`}
       size="sm"
       footer={
-        <Button onClick={onClose} className="w-full">
-          Listo
-        </Button>
+        <div className="flex w-full flex-col gap-2.5">
+          <Button onClick={onClose} className="w-full">
+            Listo
+          </Button>
+          {action ? (
+            <Button variant="secondary" onClick={action.onClick} className="w-full">
+              {action.label}
+            </Button>
+          ) : null}
+        </div>
       }
     >
       <div className="flex flex-col items-center gap-3">
@@ -63,7 +72,7 @@ export function PaintDialog({ tooth, findings, brush, onBrush, onPaint, onClose 
           tooth={tooth}
           findings={findings}
           onPart={(part) => onPaint(paintWith(brush, findings, tooth, part))}
-          className="h-[min(390px,48dvh)] max-w-full cursor-pointer touch-manipulation select-none"
+          className="h-[min(390px,44dvh)] max-w-full cursor-pointer touch-manipulation select-none"
         />
         <p aria-live="polite" className="m-0 min-h-10 text-center text-sm font-semibold text-ink-muted">
           {painted.length ? painted.map((p) => partLabel(p, tooth)).join(', ') : 'Toca una parte del diente para pintarla.'}

@@ -18,7 +18,6 @@ const SURFACES: Surface[] = ['O', 'V', 'L', 'M', 'D'];
 
 export interface ToothDialogProps {
   tooth: string;
-  surface: Surface | null;
   findings: Finding[];
   onAdd: (f: Finding) => void;
   onRemove: (id: string) => void;
@@ -26,13 +25,13 @@ export interface ToothDialogProps {
 }
 
 /** Qué se encontró en una pieza: elegir hallazgo → detalle → agregar. */
-export function ToothDialog({ tooth, surface, findings, onAdd, onRemove, onClose }: ToothDialogProps) {
+export function ToothDialog({ tooth, findings, onAdd, onRemove, onClose }: ToothDialogProps) {
   const clip = useId().replace(/[^a-zA-Z0-9]/g, '');
   const [all, setAll] = useState(false);
   const [code, setCode] = useState<FindingCode | null>(null);
   const [option, setOption] = useState<string | null>(null);
   const [state, setState] = useState<FindingState>('good');
-  const [surfaces, setSurfaces] = useState<Surface[]>(surface ? [surface] : []);
+  const [surfaces, setSurfaces] = useState<Surface[]>([]);
   const [to, setTo] = useState('');
   const [error, setError] = useState<string | null>(null);
 
