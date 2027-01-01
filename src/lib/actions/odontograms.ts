@@ -2,8 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { boxNotesSchema, odontogramSchema, type OdontogramInput } from '@/lib/schemas/odontogram';
-import { setBoxNote, type BoxNote, type Finding } from '@/lib/odontogram';
+import { marksSchema, odontogramSchema, type OdontogramInput } from '@/lib/schemas/odontogram';
+import { applyMark, type Mark, type Finding } from '@/lib/odontogram';
 import type { ActionResult } from '@/types/domain';
 import type { Json } from '@/types/database';
 import { dbErrorMessage } from './errors';
@@ -59,12 +59,12 @@ export async function saveOdontogram(
 }
 
 /**
- * Recuadros escritos en Nueva visita. Van al odontograma abierto; si no hay, abre uno (el cerrado no se toca).
+ * Recuadros y sectores marcados en Nueva visita. Van al odontograma abierto; si no hay, abre uno (el cerrado no se toca).
  * Repetirla con lo mismo da el mismo resultado: si luego falla la visita, se puede reintentar.
  */
-export async function saveBoxNotes(patientId: string, notes: BoxNote[]): Promise<ActionResult> {
-  const parsed = boxNotesSchema.safeParse(notes);
-  if (!parsed.success) return { ok: false, error: 'Revisa lo escrito en los recuadros del odontograma.' };
+export async function saveMarks(patientId: string, marks: Mark[]): Promise<ActionResult> {
+  const parsed = marksSchema.safeParse(marks);
+  if (!parsed.success) return { ok: false, error: 'Revisa lo marcado en el odontograma.' };
   const supabase = await createClient();
 
   // Dos intentos: si alguien guardó entre la lectura y la escritura, se aplica sobre lo último.
@@ -77,7 +77,7 @@ export async function saveBoxNotes(patientId: string, notes: BoxNote[]): Promise
       .limit(1)
       .maybeSingle();
     if (e1) return { ok: false, error: dbErrorMessage(e1) };
-    const findings = parsed.data.reduce(setBoxNote, (last?.findings ?? []) as unknown as Finding[]) as unknown as Json;
+    const findings = parsed.data.reduce(applyMark, (last?.findings ?? []) as unknown as Finding[]) as unknown as Json;
 
     if (!last || last.closed_at) {
       const { error } = await supabase.from('odontograms').insert({ patient_id: patientId, kind: last ? 'evolution' : 'initial', findings });

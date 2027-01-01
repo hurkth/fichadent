@@ -27,6 +27,10 @@ Movilidad: se ofrecen grados 1 a 3. Sellante: la norma de 2022 menciona una sigl
 8. **Cada recuadro se puede tocar para escribir** hasta 6 caracteres, en azul o rojo (feedback 1-ene). Lo escrito a mano conserva su
    recuadro y las siglas automáticas usan los libres. En Nueva visita se guarda junto con la visita en el odontograma abierto;
    si el último está cerrado, se abre uno de evolución.
+9. **Pintar sectores** (feedback 1-ene): 4 caras, centro dividido (4 en molares, 2 en premolares, 1 en anteriores) y cada raíz, en azul
+   o rojo. Con mouse o lápiz se pinta directo; con el dedo se abre la pieza en grande. Repetir el color despinta. Es dibujo libre:
+   no cambia los hallazgos ni pone siglas.
+10. Al escribir una sigla con color fijo en la norma (CD, DEX…), el recuadro propone ese color; se puede cambiar.
 
 ## 3. Código
 

@@ -15,13 +15,13 @@ import { MedicalAlerts } from '@/components/shared/medical-alerts';
 import { PageHeader } from '@/components/shared/page-header';
 import { UnsavedGuard } from '@/components/shared/unsaved-guard';
 import { TreatmentItem } from '@/components/shared/treatment-item';
-import { saveBoxNotes } from '@/lib/actions/odontograms';
+import { saveMarks } from '@/lib/actions/odontograms';
 import { createVisit } from '@/lib/actions/visits';
 import { VISIT_REASONS } from '@/lib/constants';
 import { formatCompactDate, formatSoles, pluralize, todayISO } from '@/lib/format';
 import { defaultDoctor } from '@/lib/team';
 import { teethLabel } from '@/lib/teeth';
-import { setBoxNote, type BoxNote, type Finding } from '@/lib/odontogram';
+import { applyMark, pushMark, type Finding, type Mark } from '@/lib/odontogram';
 import type { DraftTreatment, Service } from '@/types/domain';
 import { TreatmentBuilder } from './treatment-builder';
 
@@ -49,8 +49,8 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
   const [items, setItems] = useState<DraftTreatment[]>([]);
   const { team, many, me } = useTeam();
   const [doctorId, setDoctorId] = useState<string | null>(() => defaultDoctor(team, me, appointmentDoctorId));
-  /** Recuadros del odontograma escritos en esta visita (el último cambio de cada uno). */
-  const [boxNotes, setBoxNotes] = useState<BoxNote[]>([]);
+  /** Recuadros y sectores del odontograma marcados en esta visita. */
+  const [marks, setMarks] = useState<Mark[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -60,7 +60,7 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
   const [confirmPending, setConfirmPending] = useState(false);
 
   const back = `/pacientes/${patient.id}`;
-  const dirty = reason.trim() !== '' || notes.trim() !== '' || items.length > 0 || boxNotes.length > 0 || pending !== null;
+  const dirty = reason.trim() !== '' || notes.trim() !== '' || items.length > 0 || marks.length > 0 || pending !== null;
   const rows = items.reduce((n, t) => n + (t.wholeMouth ? 1 : t.teeth.length), 0);
   /** Precio de la fila: por pieza × piezas (boca completa = una vez). */
   const linePrice = (t: DraftTreatment) => (t.price === null ? null : t.price * (t.wholeMouth || t.teeth.length === 0 ? 1 : t.teeth.length));
@@ -81,12 +81,12 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
     setConfirmPending(false);
     setSaving(true);
     setError(null);
-    // Primero los recuadros: si fallan, nada se pierde y se puede reintentar sin duplicar la visita.
-    if (boxNotes.length) {
-      const notesRes = await saveBoxNotes(patient.id, boxNotes);
-      if (!notesRes.ok) {
+    // Primero el odontograma: si falla, nada se pierde y se puede reintentar sin duplicar la visita.
+    if (marks.length) {
+      const marksRes = await saveMarks(patient.id, marks);
+      if (!marksRes.ok) {
         setSaving(false);
-        setError(notesRes.error);
+        setError(marksRes.error);
         return;
       }
     }
@@ -197,7 +197,7 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
           ) : null}
         </Card>
 
-        <TreatmentBuilder services={services} findings={boxNotes.reduce(setBoxNote, findings)} onNote={(n) => setBoxNotes((l) => [...l.filter((x) => x.tooth !== n.tooth || x.box !== n.box), n])} odontogramHref={`${back}?tab=odontograma`} onAdd={(t) => setItems((list) => [...list, t])} onPendingChange={setPending} />
+        <TreatmentBuilder services={services} findings={marks.reduce(applyMark, findings)} onMark={(m) => setMarks((l) => pushMark(l, m))} odontogramHref={`${back}?tab=odontograma`} onAdd={(t) => setItems((list) => [...list, t])} onPendingChange={setPending} />
 
         <Card as="section" className="flex flex-col gap-2 p-5 md:px-6">
           <label htmlFor="visit-notes" className="field-label">

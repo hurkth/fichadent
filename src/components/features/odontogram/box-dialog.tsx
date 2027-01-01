@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { NOTE_MAX, describeFinding, siglaOf, type BoxNote, type Finding } from '@/lib/odontogram';
+import { NOTE_MAX, describeFinding, siglaOf, stateForSigla, type BoxNote, type Finding } from '@/lib/odontogram';
 
 export interface BoxDialogProps {
   tooth: string;
@@ -49,7 +49,13 @@ export function BoxDialog({ tooth, box, findings, onSave, onClose }: BoxDialogPr
             maxLength={NOTE_MAX}
             value={text}
             placeholder="Ej. CD"
-            onChange={(e) => setText(e.target.value.toUpperCase())}
+            onChange={(e) => {
+              const value = e.target.value.toUpperCase();
+              setText(value);
+              // Siglas con color fijo en la norma (CD va en rojo). Se puede cambiar.
+              const fixed = stateForSigla(value.trim());
+              if (fixed) setState(fixed);
+            }}
             onKeyDown={(e) => {
               if (e.key !== 'Enter') return;
               e.preventDefault();

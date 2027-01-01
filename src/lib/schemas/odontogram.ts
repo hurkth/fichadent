@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { isValidFdi } from '@/lib/teeth';
-import { FINDING_CODES, NOTE_MAX, boxCount, findingError, type Finding, type FindingCode } from '@/lib/odontogram';
+import { FINDING_CODES, NOTE_MAX, boxCount, findingError, partsOf, type Finding, type FindingCode } from '@/lib/odontogram';
+
+const tooth = z.string().refine(isValidFdi);
 
 const finding = z
   .object({
@@ -12,6 +14,7 @@ const finding = z
     option: z.string().max(10).optional(),
     text: z.string().trim().max(NOTE_MAX).optional(),
     box: z.number().int().optional(),
+    parts: z.array(z.string().max(3)).max(12).optional(),
     state: z.enum(['good', 'bad']),
   })
   .superRefine((f, ctx) => {
@@ -19,15 +22,17 @@ const finding = z
     if (message) ctx.addIssue({ code: 'custom', message });
   });
 
-/** Recuadros escritos desde Nueva visita. Texto vacío = borrar. */
-export const boxNotesSchema = z
+/** Recuadros y sectores hechos a mano desde Nueva visita. Texto vacío o color null = borrar. */
+export const marksSchema = z
   .array(
-    z
-      .object({ tooth: z.string().refine(isValidFdi), box: z.number().int().min(0), text: z.string().trim().max(NOTE_MAX), state: z.enum(['good', 'bad']) })
-      .refine((n) => n.box < boxCount(n.tooth)),
+    z.discriminatedUnion('kind', [
+      z
+        .object({ kind: z.literal('note'), tooth, box: z.number().int().min(0), text: z.string().trim().max(NOTE_MAX), state: z.enum(['good', 'bad']) }),
+      z.object({ kind: z.literal('paint'), tooth, part: z.string().max(3), state: z.enum(['good', 'bad']).nullable() }),
+    ]).refine((m) => (m.kind === 'note' ? m.box < boxCount(m.tooth) : partsOf(m.tooth).includes(m.part))),
   )
   .min(1)
-  .max(100);
+  .max(700);
 
 const text = z.string().trim().max(4000, 'Máximo 4000 caracteres.').transform((v) => v || null);
 

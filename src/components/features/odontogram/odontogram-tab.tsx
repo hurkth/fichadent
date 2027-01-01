@@ -15,7 +15,7 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { UnsavedGuard } from '@/components/shared/unsaved-guard';
 import { saveOdontogram, startOdontogram } from '@/lib/actions/odontograms';
 import { formatDate } from '@/lib/format';
-import { addFinding, describeFinding, setBoxNote, type Finding, type Surface } from '@/lib/odontogram';
+import { addFinding, describeFinding, setBoxNote, setPaint, type Finding, type Surface } from '@/lib/odontogram';
 import type { Odontogram, Patient } from '@/types/domain';
 import { INK } from './chart';
 import { PrintSheet, sortFindings } from './print-sheet';
@@ -157,9 +157,9 @@ function OdontogramEditor({ patient, odontogram: o, onStartNew, starting }: { pa
           </div>
         </div>
 
-        {!closed ? <p className="m-0 text-[15px] font-medium text-ink-muted">Toca un diente, o una de sus caras, y elige lo que encontraste. Toca un recuadro para escribir en él.</p> : null}
+        {!closed ? <p className="m-0 text-[15px] font-medium text-ink-muted">Toca un diente, o una de sus caras, y elige lo que encontraste. Toca un recuadro para escribir en él. Con Pintar, coloreas cada parte del diente.</p> : null}
 
-        <ResponsiveChart findings={findings} onPick={pick} onNote={pick && ((n) => edit(setFindings)(setBoxNote(findings, n)))} />
+        <ResponsiveChart findings={findings} onPick={pick} onNote={pick && ((n) => edit(setFindings)(setBoxNote(findings, n)))} onPaint={pick && ((p) => edit(setFindings)(setPaint(findings, p)))} />
         <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-ink-muted">
           <span className="flex items-center gap-2">
             <span aria-hidden className="size-3 rounded-full" style={{ background: INK.good }} />
