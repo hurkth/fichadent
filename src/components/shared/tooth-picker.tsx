@@ -3,7 +3,7 @@
 import { ResponsiveChart } from '@/components/features/odontogram/responsive-chart';
 import { Chip } from '@/components/ui/chip';
 import { cn } from '@/lib/cn';
-import type { Finding } from '@/lib/odontogram';
+import type { BoxNote, Finding } from '@/lib/odontogram';
 import { teethLabel } from '@/lib/teeth';
 
 export interface ToothPickerProps {
@@ -13,6 +13,8 @@ export interface ToothPickerProps {
   onWholeMouthChange: (wholeMouth: boolean) => void;
   /** Lo ya marcado en el último odontograma del paciente; aquí solo se ve. */
   findings?: Finding[];
+  /** Permite escribir en los recuadros. */
+  onNote?: (note: BoxNote) => void;
   /** Muestra error si el servicio requiere pieza y no hay ninguna. */
   error?: string;
 }
@@ -20,7 +22,7 @@ export interface ToothPickerProps {
 const NONE: Finding[] = [];
 
 /** Elegir piezas tocando el odontograma (permanentes y temporales). Selección múltiple. */
-export function ToothPicker({ value, onChange, wholeMouth, onWholeMouthChange, findings = NONE, error }: ToothPickerProps) {
+export function ToothPicker({ value, onChange, wholeMouth, onWholeMouthChange, findings = NONE, onNote, error }: ToothPickerProps) {
   const toggle = (tooth: string) => {
     onWholeMouthChange(false);
     onChange(value.includes(tooth) ? value.filter((t) => t !== tooth) : [...value, tooth]);
@@ -29,7 +31,7 @@ export function ToothPicker({ value, onChange, wholeMouth, onWholeMouthChange, f
   return (
     <div className="flex flex-col gap-3">
       <div className={cn(wholeMouth && 'opacity-50')}>
-        <ResponsiveChart findings={findings} selected={value} onPick={toggle} />
+        <ResponsiveChart findings={findings} selected={value} onPick={toggle} onNote={onNote} />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

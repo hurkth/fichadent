@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import type { BoxNote } from '@/lib/odontogram';
+import { BoxDialog } from './box-dialog';
 import { OdontogramChart, type OdontogramChartProps, type Quadrant } from './chart';
 
 const QUADRANTS: { value: Quadrant; label: string }[] = [
@@ -12,7 +14,15 @@ const QUADRANTS: { value: Quadrant; label: string }[] = [
 ];
 
 /** Gráfico completo; en celular, por cuadrantes para que cada pieza se pueda tocar. */
-export function ResponsiveChart(props: Omit<OdontogramChartProps, 'quadrant' | 'className'>) {
+export function ResponsiveChart({
+  onNote,
+  ...rest
+}: Omit<OdontogramChartProps, 'quadrant' | 'className' | 'onBox'> & {
+  /** Permite escribir en los recuadros. */
+  onNote?: (note: BoxNote) => void;
+}) {
+  const [target, setTarget] = useState<{ tooth: string; box: number } | null>(null);
+  const props = { ...rest, onBox: onNote ? (tooth: string, box: number) => setTarget({ tooth, box }) : undefined };
   const [quadrant, setQuadrant] = useState<Quadrant>('sup-der');
   return (
     <>
@@ -26,6 +36,7 @@ export function ResponsiveChart(props: Omit<OdontogramChartProps, 'quadrant' | '
         <p aria-hidden className="m-0 mb-2 text-center text-base font-extrabold tracking-wide text-ink">ODONTOGRAMA</p>
         <OdontogramChart {...props} className="mx-auto block w-full max-w-[980px]" />
       </div>
+      {target && onNote ? <BoxDialog {...target} findings={rest.findings} onSave={onNote} onClose={() => setTarget(null)} /> : null}
     </>
   );
 }

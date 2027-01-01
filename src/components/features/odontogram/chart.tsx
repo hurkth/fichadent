@@ -2,7 +2,7 @@
 
 import { Fragment, useId, type KeyboardEvent, type MouseEvent } from 'react';
 import {
-  isAnterior, isChartLeft, isMolar, isUpper, rowOf, siglasOf, surfaceAt, teethOf,
+  boxesOf, isAnterior, isChartLeft, isMolar, isUpper, rowOf, surfaceAt, teethOf,
   type Finding, type FindingState, type Surface,
 } from '@/lib/odontogram';
 import { PERMANENT_ARCHES, TEMPORARY_ARCHES, isTemporaryTooth } from '@/lib/teeth';
@@ -232,18 +232,32 @@ function SpanSymbol({ f }: { f: Finding }) {
   return <path d={d} fill="none" stroke={INK[f.state]} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />;
 }
 
-function Boxes({ tooth, findings }: { tooth: string; findings: Finding[] }) {
+function Boxes({ tooth, findings, onBox }: { tooth: string; findings: Finding[]; onBox?: (tooth: string, box: number) => void }) {
   const g = geo(tooth);
-  const siglas = siglasOf(findings, tooth);
-  // El último recuadro junta las que no entran.
-  const rows = g.boxes.map((_, i) => (i === g.boxes.length - 1 ? siglas.slice(i) : siglas.slice(i, i + 1)));
+  const rows = boxesOf(findings, tooth);
   return (
     <>
       {g.boxes.map((cy, i) => {
         const text = rows[i]!;
         const chars = text.reduce((n, s) => n + s.text.length + 1, -1);
         return (
-          <Fragment key={cy}>
+          <g
+            key={cy}
+            {...(onBox
+              ? {
+                  role: 'button',
+                  tabIndex: 0,
+                  'aria-label': `Recuadro ${i + 1} de la pieza ${tooth}${text.length ? `: ${text.map((s) => s.text).join(' ')}` : ''}`,
+                  onClick: () => onBox(tooth, i),
+                  onKeyDown: (e: KeyboardEvent) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return;
+                    e.preventDefault();
+                    onBox(tooth, i);
+                  },
+                  className: 'cursor-pointer outline-none [&:focus-visible>rect]:fill-brand-500/25 [&:hover>rect]:fill-brand-500/15',
+                }
+              : {})}
+          >
             <rect x={g.x - CELL / 2} y={cy - 12} width={CELL} height={24} fill="#fff" stroke="#111" strokeWidth={1.2} />
             {text.length ? (
               <text x={g.x} y={cy} fontSize={Math.min(14, 60 / Math.max(chars, 1))} fontWeight={800} textAnchor="middle" dominantBaseline="central">
@@ -255,7 +269,7 @@ function Boxes({ tooth, findings }: { tooth: string; findings: Finding[] }) {
                 ))}
               </text>
             ) : null}
-          </Fragment>
+          </g>
         );
       })}
     </>
@@ -268,13 +282,15 @@ export interface OdontogramChartProps {
   quadrant?: Quadrant;
   /** Sin esto, el gráfico es de solo lectura. */
   onPick?: (tooth: string, surface: Surface | null) => void;
+  /** Tocar un recuadro para escribir en él (0 = el más cercano al diente). */
+  onBox?: (tooth: string, box: number) => void;
   /** Piezas elegidas (al registrar un tratamiento). */
   selected?: string[];
   className?: string;
 }
 
 /** Odontograma con el formato de la norma: recuadros, piezas permanentes y temporales. */
-export function OdontogramChart({ findings, quadrant, onPick, selected, className }: OdontogramChartProps) {
+export function OdontogramChart({ findings, quadrant, onPick, onBox, selected, className }: OdontogramChartProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const shown = quadrant
     ? ALL.filter((t) => (quadrant.startsWith('sup') ? isUpper(t) : !isUpper(t)) && (quadrant.endsWith('der') ? isChartLeft(t) : !isChartLeft(t)))
@@ -303,7 +319,7 @@ export function OdontogramChart({ findings, quadrant, onPick, selected, classNam
         const bottom = Math.max(g.numberY, g.crownY, g.apexY) + (g.temp ? 14 : 20);
         return (
           <Fragment key={tooth}>
-            <Boxes tooth={tooth} findings={own} />
+            <Boxes tooth={tooth} findings={own} onBox={onBox} />
             <g
               {...(onPick
                 ? {

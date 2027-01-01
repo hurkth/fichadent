@@ -23,7 +23,10 @@ Movilidad: se ofrecen grados 1 a 3. Sellante: la norma de 2022 menciona una sigl
 5. Cada permanente tiene 2 recuadros y cada temporal, 1. Si no alcanzan, el último junta las siglas.
 6. Si dos personas editan a la vez, la segunda recibe un aviso y no pisa lo guardado.
 7. En **Nueva visita › Agregar tratamiento**, las piezas se eligen tocando el mismo gráfico (reemplaza la cuadrícula de números).
-   Muestra de fondo los hallazgos del último odontograma; ahí solo se eligen piezas, no se editan hallazgos.
+   Muestra de fondo los hallazgos del último odontograma; ahí se eligen piezas y se escribe en los recuadros; los hallazgos se marcan en la ficha.
+8. **Cada recuadro se puede tocar para escribir** hasta 6 caracteres, en azul o rojo (feedback 1-ene). Lo escrito a mano conserva su
+   recuadro y las siglas automáticas usan los libres. En Nueva visita se guarda junto con la visita en el odontograma abierto;
+   si el último está cerrado, se abre uno de evolución.
 
 ## 3. Código
 

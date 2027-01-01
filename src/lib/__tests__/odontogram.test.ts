@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FINDINGS, FINDING_CODES, addFinding, findingDef, findingError, neighbors, siglasOf, surfaceAt, teethOf, type Finding } from '../odontogram';
-import { odontogramSchema } from '../schemas/odontogram';
+import { FINDINGS, FINDING_CODES, addFinding, boxesOf, findingDef, findingError, neighbors, setBoxNote, siglasOf, surfaceAt, teethOf, type Finding } from '../odontogram';
+import { boxNotesSchema, odontogramSchema } from '../schemas/odontogram';
 
 const f = (x: Partial<Finding>): Finding => ({ id: 'a', code: 'caries', tooth: '16', state: 'bad', ...x });
 const caries = f({ option: 'CD', surfaces: ['O'] });
@@ -49,5 +49,18 @@ describe('odontograma (NTS 188)', () => {
     expect(list.map((x) => x.id)).toEqual(['b', 'c']);
     expect(siglasOf(list, '16')).toEqual([{ text: 'AM', state: 'good' }, { text: 'CD', state: 'bad' }]);
     expect(siglasOf(list, '17')).toEqual([]);
+  });
+
+  it('texto a mano en los recuadros', () => {
+    let list = setBoxNote([caries], { tooth: '16', box: 0, text: ' X1 ', state: 'good' });
+    // Lo escrito queda en su recuadro y la sigla pasa al libre.
+    expect(boxesOf(list, '16').map((b) => b.map((x) => x.text))).toEqual([['X1'], ['CD']]);
+    list = setBoxNote(list, { tooth: '16', box: 0, text: 'Z', state: 'bad' });
+    expect(list.filter((x) => x.code === 'note')).toHaveLength(1);
+    expect(list.every((x) => findingError(x) === null)).toBe(true);
+    expect(setBoxNote(list, { tooth: '16', box: 0, text: '', state: 'good' })).toEqual([caries]);
+    expect(odontogramSchema.safeParse({ findings: list, specifications: '', observations: '' }).success).toBe(true);
+    const ok = (n: object) => boxNotesSchema.safeParse([{ tooth: '16', box: 1, text: 'A', state: 'good', ...n }]).success;
+    expect([ok({}), ok({ text: '' }), ok({ box: 2 }), ok({ tooth: '55' }), ok({ tooth: '55', box: 0 }), ok({ text: 'DEMASIADO' })]).toEqual([true, true, false, false, true, false]);
   });
 });

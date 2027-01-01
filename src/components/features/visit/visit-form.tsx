@@ -15,12 +15,13 @@ import { MedicalAlerts } from '@/components/shared/medical-alerts';
 import { PageHeader } from '@/components/shared/page-header';
 import { UnsavedGuard } from '@/components/shared/unsaved-guard';
 import { TreatmentItem } from '@/components/shared/treatment-item';
+import { saveBoxNotes } from '@/lib/actions/odontograms';
 import { createVisit } from '@/lib/actions/visits';
 import { VISIT_REASONS } from '@/lib/constants';
 import { formatCompactDate, formatSoles, pluralize, todayISO } from '@/lib/format';
 import { defaultDoctor } from '@/lib/team';
 import { teethLabel } from '@/lib/teeth';
-import type { Finding } from '@/lib/odontogram';
+import { setBoxNote, type BoxNote, type Finding } from '@/lib/odontogram';
 import type { DraftTreatment, Service } from '@/types/domain';
 import { TreatmentBuilder } from './treatment-builder';
 
@@ -35,9 +36,10 @@ export interface VisitFormProps {
 }
 
 const FORM_ID = 'visit-form';
+const NO_FINDINGS: Finding[] = [];
 
 /** F06 · Fecha, motivo y tratamientos de la visita. */
-export function VisitForm({ patient, alerts, services, findings, appointmentId, appointmentDoctorId }: VisitFormProps) {
+export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, appointmentId, appointmentDoctorId }: VisitFormProps) {
   const router = useRouter();
   const toast = useToast();
   const today = todayISO();
@@ -47,6 +49,8 @@ export function VisitForm({ patient, alerts, services, findings, appointmentId, 
   const [items, setItems] = useState<DraftTreatment[]>([]);
   const { team, many, me } = useTeam();
   const [doctorId, setDoctorId] = useState<string | null>(() => defaultDoctor(team, me, appointmentDoctorId));
+  /** Recuadros del odontograma escritos en esta visita (el último cambio de cada uno). */
+  const [boxNotes, setBoxNotes] = useState<BoxNote[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -56,7 +60,7 @@ export function VisitForm({ patient, alerts, services, findings, appointmentId, 
   const [confirmPending, setConfirmPending] = useState(false);
 
   const back = `/pacientes/${patient.id}`;
-  const dirty = reason.trim() !== '' || notes.trim() !== '' || items.length > 0 || pending !== null;
+  const dirty = reason.trim() !== '' || notes.trim() !== '' || items.length > 0 || boxNotes.length > 0 || pending !== null;
   const rows = items.reduce((n, t) => n + (t.wholeMouth ? 1 : t.teeth.length), 0);
   /** Precio de la fila: por pieza × piezas (boca completa = una vez). */
   const linePrice = (t: DraftTreatment) => (t.price === null ? null : t.price * (t.wholeMouth || t.teeth.length === 0 ? 1 : t.teeth.length));
@@ -77,6 +81,15 @@ export function VisitForm({ patient, alerts, services, findings, appointmentId, 
     setConfirmPending(false);
     setSaving(true);
     setError(null);
+    // Primero los recuadros: si fallan, nada se pierde y se puede reintentar sin duplicar la visita.
+    if (boxNotes.length) {
+      const notesRes = await saveBoxNotes(patient.id, boxNotes);
+      if (!notesRes.ok) {
+        setSaving(false);
+        setError(notesRes.error);
+        return;
+      }
+    }
     const res = await createVisit(patient.id, {
       visit_date: visitDate,
       reason,
@@ -184,7 +197,7 @@ export function VisitForm({ patient, alerts, services, findings, appointmentId, 
           ) : null}
         </Card>
 
-        <TreatmentBuilder services={services} findings={findings} odontogramHref={`${back}?tab=odontograma`} onAdd={(t) => setItems((list) => [...list, t])} onPendingChange={setPending} />
+        <TreatmentBuilder services={services} findings={boxNotes.reduce(setBoxNote, findings)} onNote={(n) => setBoxNotes((l) => [...l.filter((x) => x.tooth !== n.tooth || x.box !== n.box), n])} odontogramHref={`${back}?tab=odontograma`} onAdd={(t) => setItems((list) => [...list, t])} onPendingChange={setPending} />
 
         <Card as="section" className="flex flex-col gap-2 p-5 md:px-6">
           <label htmlFor="visit-notes" className="field-label">
