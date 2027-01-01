@@ -11,7 +11,7 @@ import { ServicePicker } from '@/components/shared/service-picker';
 import { ToothPicker } from '@/components/shared/tooth-picker';
 import { TREATMENT_STATUS, TREATMENT_STATUS_ORDER } from '@/lib/constants';
 import { formatSoles, parseSoles } from '@/lib/format';
-import type { BoxNote, Finding } from '@/lib/odontogram';
+import type { Finding, Mark } from '@/lib/odontogram';
 import type { DraftTreatment, Service, TreatmentStatus } from '@/types/domain';
 
 type ServiceOption = Pick<Service, 'id' | 'name' | 'category' | 'requires_tooth' | 'sort_order'> & { price?: number | null };
@@ -29,7 +29,7 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 export function TreatmentBuilder({
   services,
   findings,
-  onNote,
+  onMark,
   odontogramHref,
   onAdd,
   onPendingChange,
@@ -37,8 +37,8 @@ export function TreatmentBuilder({
   services: ServiceOption[];
   /** Último odontograma del paciente, como referencia. */
   findings?: Finding[];
-  /** Texto escrito en un recuadro del odontograma. */
-  onNote?: (note: BoxNote) => void;
+  /** Recuadro escrito o sector pintado en el odontograma. */
+  onMark?: (mark: Mark) => void;
   odontogramHref?: string;
   onAdd: (t: DraftTreatment) => void;
   /** Servicio elegido que todavía no se agrega a la visita (null si no hay). */
@@ -123,12 +123,12 @@ export function TreatmentBuilder({
             setError(undefined);
           }}
           findings={findings}
-          onNote={onNote}
+          onMark={onMark}
           error={error}
         />
         {odontogramHref ? (
           <p className="m-0 text-sm font-medium text-ink-muted">
-            Toca un recuadro para escribir en él; se guarda en el odontograma junto con la visita. ¿Encontraste caries u otro hallazgo? Márcalo en el{' '}
+            Lo que escribes en los recuadros o pintas se guarda en el odontograma junto con la visita. ¿Encontraste caries u otro hallazgo? Márcalo en el{' '}
             <Link href={odontogramHref} className="font-bold text-brand-700 underline">
               odontograma del paciente
             </Link>

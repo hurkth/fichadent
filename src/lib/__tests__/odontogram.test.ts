@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FINDINGS, FINDING_CODES, addFinding, boxesOf, findingDef, findingError, neighbors, setBoxNote, siglasOf, surfaceAt, teethOf, type Finding } from '../odontogram';
-import { boxNotesSchema, odontogramSchema } from '../schemas/odontogram';
+import { FINDINGS, FINDING_CODES, addFinding, applyMark, partLabel, partsOf, paintOf, pushMark, setPaint, stateForSigla, type Mark, boxesOf, findingDef, findingError, neighbors, setBoxNote, siglasOf, surfaceAt, teethOf, type Finding } from '../odontogram';
+import { marksSchema, odontogramSchema } from '../schemas/odontogram';
 
 const f = (x: Partial<Finding>): Finding => ({ id: 'a', code: 'caries', tooth: '16', state: 'bad', ...x });
 const caries = f({ option: 'CD', surfaces: ['O'] });
@@ -60,7 +60,32 @@ describe('odontograma (NTS 188)', () => {
     expect(list.every((x) => findingError(x) === null)).toBe(true);
     expect(setBoxNote(list, { tooth: '16', box: 0, text: '', state: 'good' })).toEqual([caries]);
     expect(odontogramSchema.safeParse({ findings: list, specifications: '', observations: '' }).success).toBe(true);
-    const ok = (n: object) => boxNotesSchema.safeParse([{ tooth: '16', box: 1, text: 'A', state: 'good', ...n }]).success;
+    const ok = (n: object) => marksSchema.safeParse([{ kind: 'note', tooth: '16', box: 1, text: 'A', state: 'good', ...n }]).success;
     expect([ok({}), ok({ text: '' }), ok({ box: 2 }), ok({ tooth: '55' }), ok({ tooth: '55', box: 0 }), ok({ text: 'DEMASIADO' })]).toEqual([true, true, false, false, true, false]);
+  });
+
+  it('sectores: molares 4 al centro, premolares 2, anteriores 1, más las raíces', () => {
+    expect(partsOf('16')).toEqual(['V', 'L', 'M', 'D', 'OMV', 'ODV', 'OML', 'ODL', 'R1', 'R2', 'R3']);
+    expect(partsOf('24')).toEqual(['V', 'L', 'M', 'D', 'OV', 'OL', 'R1', 'R2']);
+    expect(partsOf('11')).toEqual(['V', 'L', 'M', 'D', 'O', 'R1']);
+    expect([partLabel('OML', '16'), partLabel('ODL', '46'), partLabel('OV', '24'), partLabel('R1', '11')]).toEqual(['Oclusal mesiopalatina', 'Oclusal distolingual', 'Oclusal vestibular', 'Raíz']);
+  });
+
+  it('pintar cambia de color, borra y se valida', () => {
+    let list = setPaint(setPaint([], { tooth: '16', part: 'V', state: 'bad' }), { tooth: '16', part: 'R1', state: 'bad' });
+    list = setPaint(list, { tooth: '16', part: 'V', state: 'good' });
+    expect([paintOf(list, '16', 'V'), paintOf(list, '16', 'R1'), paintOf(list, '17', 'V')]).toEqual(['good', 'bad', null]);
+    expect(list.every((x) => findingError(x) === null)).toBe(true);
+    expect(findingError({ id: 'x', code: 'paint', tooth: '11', parts: ['OMV'], state: 'bad' })).toMatch(/sector/);
+    expect(['V', 'R1'].reduce((l, part) => setPaint(l, { tooth: '16', part, state: null }), list)).toEqual([]);
+    const marks = ([{ kind: 'paint', tooth: '16', part: 'V', state: 'bad' }, { kind: 'paint', tooth: '16', part: 'V', state: null }] as Mark[]).reduce(pushMark, [] as Mark[]);
+    expect(marks).toHaveLength(1);
+    expect(marksSchema.safeParse(marks).success).toBe(true);
+    expect(marksSchema.safeParse([{ kind: 'paint', tooth: '11', part: 'R3', state: 'bad' }]).success).toBe(false);
+    expect(marks.reduce(applyMark, [] as Finding[])).toEqual([]);
+  });
+
+  it('color fijo de las siglas', () => {
+    expect([stateForSigla('CD'), stateForSigla('DEX'), stateForSigla('AM'), stateForSigla('D'), stateForSigla('ZZ')]).toEqual(['bad', 'good', null, null, null]);
   });
 });

@@ -19,6 +19,8 @@ export interface Finding {
   /** Solo en `note`: lo escrito a mano y en qué recuadro (0 = el más cercano al diente). */
   text?: string;
   box?: number;
+  /** Solo en `paint`: sectores pintados a mano (ver partsOf). */
+  parts?: string[];
   state: FindingState;
 }
 
@@ -31,7 +33,7 @@ interface FindingOption {
 
 export interface FindingDef {
   label: string;
-  group: 'Frecuentes' | 'Restauración y prótesis' | 'Esmalte y desgaste' | 'Posición y erupción' | 'Forma y número' | 'Ortodoncia' | 'Recuadro';
+  group: 'Frecuentes' | 'Restauración y prótesis' | 'Esmalte y desgaste' | 'Posición y erupción' | 'Forma y número' | 'Ortodoncia' | 'A mano';
   /** 'choose' = se pregunta buen o mal estado. */
   state: FindingState | 'choose';
   options?: FindingOption[];
@@ -91,7 +93,9 @@ export const FINDINGS = {
   removable_ortho: { label: 'Aparato removible', group: 'Ortodoncia', state: 'choose', span: 'arch' },
 
   /** Texto libre en un recuadro. No sale en la lista de hallazgos: se escribe tocando el recuadro. */
-  note: { label: 'Recuadro', group: 'Recuadro', state: 'choose' },
+  note: { label: 'Recuadro', group: 'A mano', state: 'choose' },
+  /** Sectores pintados a mano. Uno por pieza y color. */
+  paint: { label: 'Pintado', group: 'A mano', state: 'choose' },
 } satisfies Record<string, FindingDef>;
 
 export type FindingCode = keyof typeof FINDINGS;
@@ -154,6 +158,7 @@ export function siglasOf(findings: Finding[], tooth: string): { text: string; st
 /** "Caries en dentina · Oclusal, Mesial" */
 export function describeFinding(f: Finding): string {
   if (f.code === 'note') return `Recuadro: ${f.text}`;
+  if (f.code === 'paint') return `Pintado de ${f.state === 'good' ? 'azul' : 'rojo'}: ${(f.parts ?? []).map((p) => partLabel(p, f.tooth)).join(', ')}`;
   const def = findingDef(f.code);
   const opt = def.options?.find((x) => x.value === f.option);
   const parts = [
@@ -184,6 +189,71 @@ export function setBoxNote(list: Finding[], n: BoxNote): Finding[] {
   return text ? [...rest, { id: `n${n.tooth}-${n.box}`, code: 'note', tooth: n.tooth, box: n.box, text, state: n.state }] : rest;
 }
 
+export function rootCount(tooth: string): number {
+  if (isMolar(tooth)) return isUpper(tooth) ? 3 : 2;
+  return tooth === '14' || tooth === '24' ? 2 : 1;
+}
+
+/** Divisiones del centro: 1 en anteriores, 2 en premolares (V/L) y 4 en molares (MV, DV, ML, DL). */
+export function centerParts(tooth: string): string[] {
+  if (isAnterior(tooth)) return ['O'];
+  return isMolar(tooth) ? ['OMV', 'ODV', 'OML', 'ODL'] : ['OV', 'OL'];
+}
+
+/** Todos los sectores que se pueden pintar: caras, centro y raíces (R1… de izquierda a derecha en el gráfico). */
+export function partsOf(tooth: string): string[] {
+  return ['V', 'L', 'M', 'D', ...centerParts(tooth), ...Array.from({ length: rootCount(tooth) }, (_, i) => `R${i + 1}`)];
+}
+
+export function partLabel(part: string, tooth: string): string {
+  if (part.startsWith('R')) return rootCount(tooth) === 1 ? 'Raíz' : `Raíz ${part.slice(1)}`;
+  if (part.length === 1) return surfaceLabel(part as Surface, tooth);
+  const side = part.endsWith('V') ? 'vestibular' : isUpper(tooth) ? 'palatina' : 'lingual';
+  return `Oclusal ${part.length === 3 ? (part[1] === 'M' ? 'mesio' : 'disto') : ''}${side}`;
+}
+
+export interface Paint {
+  tooth: string;
+  part: string;
+  /** null = borrar. */
+  state: FindingState | null;
+}
+
+export function paintOf(list: Finding[], tooth: string, part: string): FindingState | null {
+  return list.find((f) => f.code === 'paint' && f.tooth === tooth && f.parts?.includes(part))?.state ?? null;
+}
+
+/** Pinta o borra un sector. */
+export function setPaint(list: Finding[], { tooth, part, state }: Paint): Finding[] {
+  const rest = list.filter((f) => !(f.code === 'paint' && f.tooth === tooth));
+  const groups = (['good', 'bad'] as const).flatMap((s): Finding[] => {
+    const before = list.find((f) => f.code === 'paint' && f.tooth === tooth && f.state === s)?.parts ?? [];
+    const parts = [...before.filter((p) => p !== part), ...(s === state ? [part] : [])];
+    return parts.length ? [{ id: `p${tooth}-${s}`, code: 'paint', tooth, parts, state: s }] : [];
+  });
+  return [...rest, ...groups];
+}
+
+/** Lo que se hace a mano sobre el gráfico. Desde Nueva visita se guarda como lista de cambios. */
+export type Mark = ({ kind: 'note' } & BoxNote) | ({ kind: 'paint' } & Paint);
+
+export const applyMark = (list: Finding[], m: Mark): Finding[] => (m.kind === 'note' ? setBoxNote(list, m) : setPaint(list, m));
+
+const markKey = (m: Mark) => `${m.kind}-${m.tooth}-${m.kind === 'note' ? m.box : m.part}`;
+/** Agrega un cambio; el último de cada recuadro o sector reemplaza al anterior. */
+export const pushMark = (marks: Mark[], m: Mark): Mark[] => [...marks.filter((x) => markKey(x) !== markKey(m)), m];
+
+/** Color que la norma da a una sigla, si no depende del estado (CD → rojo, DEX → azul). */
+export function stateForSigla(text: string): FindingState | null {
+  const states = new Set(
+    FINDING_CODES.map(findingDef)
+      .filter((d) => d.sigla === text || d.options?.some((x) => x.sigla === text))
+      .map((d) => d.state),
+  );
+  const [only] = states;
+  return states.size === 1 && only && only !== 'choose' ? only : null;
+}
+
 /** Contenido de cada recuadro: lo escrito a mano manda; las siglas ocupan los libres y el último junta el resto. */
 export function boxesOf(findings: Finding[], tooth: string): { text: string; state: FindingState }[][] {
   const boxes = Array.from({ length: boxCount(tooth) }, (_, i) =>
@@ -203,7 +273,10 @@ export function findingError(f: Finding): string | null {
   if (f.code === 'note') {
     if (!f.text?.trim() || f.text.length > NOTE_MAX) return `Escribe entre 1 y ${NOTE_MAX} caracteres en el recuadro.`;
     if (f.box === undefined || f.box < 0 || f.box >= boxCount(f.tooth)) return 'El recuadro no es válido.';
-  } else if (f.text !== undefined || f.box !== undefined) return 'Este hallazgo no lleva texto.';
+  } else if (f.code === 'paint') {
+    const valid = partsOf(f.tooth);
+    if (!f.parts?.length || new Set(f.parts).size !== f.parts.length || !f.parts.every((p) => valid.includes(p))) return 'El sector pintado no es válido.';
+  } else if (f.text !== undefined || f.box !== undefined || f.parts !== undefined) return 'Este hallazgo no lleva texto ni sectores.';
   if (def.options ? !def.options.some((x) => x.value === f.option) : f.option !== undefined) return def.options ? 'Elige una opción.' : 'La opción no corresponde.';
   if (def.surfaces ? !f.surfaces?.length : Boolean(f.surfaces?.length)) return def.surfaces ? 'Marca al menos una cara del diente.' : 'Este hallazgo no lleva caras.';
   if (def.state !== 'choose' && f.state !== def.state) return 'El color no corresponde al hallazgo.';

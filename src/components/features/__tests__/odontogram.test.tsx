@@ -11,7 +11,7 @@ const start = vi.hoisted(() => vi.fn());
 const save = vi.hoisted(() => vi.fn());
 const notes = vi.hoisted(() => vi.fn());
 const visit = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/odontograms', () => ({ startOdontogram: start, saveOdontogram: save, saveBoxNotes: notes }));
+vi.mock('@/lib/actions/odontograms', () => ({ startOdontogram: start, saveOdontogram: save, saveMarks: notes }));
 vi.mock('@/lib/actions/visits', () => ({ createVisit: visit }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
@@ -96,5 +96,31 @@ it('en Nueva visita, los recuadros se guardan antes que la visita; si fallan, la
   expect(visit).not.toHaveBeenCalled();
   fireEvent.click(screen.getAllByRole('button', { name: 'Guardar visita' }).at(-1)!);
   await waitFor(() => expect(visit).toHaveBeenCalledTimes(1));
-  expect(notes).toHaveBeenLastCalledWith('p', [{ tooth: '55', box: 0, text: 'X', state: 'good' }]);
+  expect(notes).toHaveBeenLastCalledWith('p', [{ kind: 'note', tooth: '55', box: 0, text: 'X', state: 'good' }]);
+});
+
+it('pinta un sector con mouse y, con el dedo, abre el diente en grande', async () => {
+  show([{ ...open, findings: [] }]);
+  fireEvent.click(screen.getByRole('radio', { name: 'Pintar' }));
+  const full = () => screen.getAllByRole('button', { name: /^Pieza 16(,|$)/ }).at(-1)!;
+  fireEvent.click(full().querySelector('[data-part="OMV"]')!);
+  expect(screen.queryByRole('dialog', { name: /Pintar/ })).toBeNull();
+
+  const root = full().querySelector('[data-part="R2"]')!;
+  fireEvent(root, Object.assign(new Event('pointerdown', { bubbles: true }), { pointerType: 'touch' }));
+  fireEvent.click(root);
+  const dialog = screen.getByRole('dialog', { name: 'Pintar la pieza 16' });
+  const part = (p: string) => dialog.querySelector(`[data-part="${p}"]`)!;
+  fireEvent.click(within(dialog).getByRole('radio', { name: 'Azul' }));
+  fireEvent.click(part('R2'));
+  fireEvent.click(part('V'));
+  fireEvent.click(part('V')); // repetir el color despinta
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Listo' }));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  await waitFor(() => expect(save).toHaveBeenCalled());
+  expect(save.mock.calls[0]![3].findings).toEqual([
+    { id: 'p16-good', code: 'paint', tooth: '16', parts: ['R2'], state: 'good' },
+    { id: 'p16-bad', code: 'paint', tooth: '16', parts: ['OMV'], state: 'bad' },
+  ]);
 });
