@@ -26,6 +26,13 @@
       Evidencia: 35 % menos órdenes al paciente equivocado con foto en la historia ([JAMA Netw Open 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7658731)); no hay evidencia para avatares dibujados.
   - Listo cuando: pide consentimiento, en menores al apoderado; se puede quitar; sin foto no deja un hueco.
 
+## Odontograma (spec 09)
+
+- [x] Formato de la NTS N.° 188-MINSA: inicial y evolución, hallazgos, recuadros, bloqueo al cerrar e impresión (feedback de las odontólogas, 31-dic).
+- [ ] **Validación de una odontóloga** contra el PDF oficial de la norma: símbolos, siglas y colores.
+- [ ] Al marcar un tratamiento como «Realizado», proponerlo en el odontograma de evolución.
+- [ ] Firma digital certificada (Ley 30024). Hoy se imprime y se firma a mano.
+
 ## Equipo del consultorio (spec 08)
 
 - [ ] Una cuenta en varios consultorios. Hoy un correo pertenece a uno solo.

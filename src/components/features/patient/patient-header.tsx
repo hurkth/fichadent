@@ -12,6 +12,7 @@ import type { Patient } from '@/types/domain';
 export const PATIENT_TABS = [
   { id: 'resumen', label: 'Resumen' },
   { id: 'visitas', label: 'Visitas y tratamientos', shortLabel: 'Visitas' },
+  { id: 'odontograma', label: 'Odontograma' },
   { id: 'antecedentes', label: 'Antecedentes' },
   { id: 'archivos', label: 'Archivos' },
   { id: 'datos', label: 'Datos personales', shortLabel: 'Datos' },

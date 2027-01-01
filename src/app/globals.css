@@ -222,3 +222,27 @@
     background: var(--color-bg);
   }
 }
+
+/* Hojas para imprimir: se montan directo en <body> y reemplazan a la app en el papel. */
+.print-sheet {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html:has(.print-sheet),
+  body:has(> .print-sheet) {
+    background: #fff;
+  }
+  body:has(> .print-sheet) > *:not(.print-sheet) {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block;
+    color: #111;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

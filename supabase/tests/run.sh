@@ -10,6 +10,7 @@ trap '"${RUN[@]}" "$BIN/pg_ctl" -D "$D/d" stop -m immediate >/dev/null 2>&1; rm 
 P=(psql -h "$D" -p 5544 -U postgres -v ON_ERROR_STOP=1 -qAt)
 "${P[@]}" -f supabase/tests/stub_local.sql
 for f in supabase/migrations/*.sql; do "${P[@]}" -f "$f" 2>&1 | grep -v NOTICE || true; done
+"${P[@]}" -f supabase/migrations/0009_odontograma.sql 2>&1 | grep -v NOTICE || true
 "${P[@]}" -f supabase/migrations/0007_varios_odontologos.sql 2>&1 | grep -v NOTICE || true
-"${P[@]}" -f supabase/tests/equipo.sql -f supabase/tests/busqueda.sql 2>&1 | sed 's/^.*NOTICE:  //' | grep -v '^$'
+"${P[@]}" -f supabase/tests/equipo.sql -f supabase/tests/busqueda.sql -f supabase/tests/odontograma.sql 2>&1 | sed 's/^.*NOTICE:  //' | grep -v '^$'
 echo "Todo en orden"

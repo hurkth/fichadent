@@ -1,0 +1,22 @@
+-- Pruebas de la spec 09. Corre después de equipo.sql (usa sus cuentas: Ana titular, Beto odontólogo, Fio asistente, Carla de otro consultorio).
+set role authenticated; set test.uid='00000000-0000-4000-8000-0000000000f1';
+insert into odontograms(patient_id,findings,closed_at) select id,'[{"code":"caries"}]',now() from patients where first_names='Rosa';
+select t.ok((select closed_at is null from odontograms),'nace abierto aunque se pida cerrado');
+select t.falla($$insert into odontograms(patient_id,kind) select patient_id,'evolution' from odontograms$$,'un solo borrador a la vez');
+update odontograms set specifications='Pieza 16: caries profunda';
+select t.falla($$update odontograms set closed_at=now()$$,'la asistente no lo cierra');
+set test.uid='00000000-0000-4000-8000-0000000000b1';
+update odontograms set closed_at='2001-01-01', closed_by='00000000-0000-4000-8000-0000000000a1';
+select t.ok((select closed_by=auth.uid() and closed_at>now()-interval '1 minute' from odontograms),'la base pone quién y cuándo lo cerró');
+select t.falla($$update odontograms set findings='[]'$$,'cerrado no se modifica');
+select t.falla($$update odontograms set closed_at=null$$,'cerrado no se reabre');
+select t.falla($$delete from odontograms$$,'no se borra');
+select t.falla($$insert into odontograms(patient_id,kind) select patient_id,'initial' from odontograms$$,'un solo inicial por paciente');
+insert into odontograms(patient_id,kind) select patient_id,'evolution' from odontograms;
+select t.ok((select count(*) from odontograms)=2,'después del inicial se abre uno de evolución');
+set test.uid='00000000-0000-4000-8000-0000000000c1';
+select t.ok((select count(*) from odontograms)=0,'otro consultorio no ve odontogramas');
+select t.falla($$insert into odontograms(patient_id) select '00000000-0000-4000-8000-000000000000'$$,'no se crea para un paciente ajeno');
+set role anon; set test.uid='';
+select t.falla($$select * from odontograms$$,'anónimo no ve odontogramas');
+reset role;

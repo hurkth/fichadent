@@ -9,6 +9,8 @@ export type Service = Tables['services']['Row'];
 export type Condition = Tables['conditions']['Row'];
 export type PatientFile = Tables['files']['Row'];
 
+export type Odontogram = Omit<Tables['odontograms']['Row'], 'findings'> & { findings: import('@/lib/odontogram').Finding[] };
+
 export type TreatmentStatus = Treatment['status'];
 export type AppointmentStatus = Tables['appointments']['Row']['status'];
 export type FileKind = PatientFile['kind'];
