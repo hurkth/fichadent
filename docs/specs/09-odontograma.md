@@ -28,7 +28,8 @@ Movilidad: se ofrecen grados 1 a 3. Sellante: la norma de 2022 menciona una sigl
    recuadro y las siglas automáticas usan los libres. En Nueva visita se guarda junto con la visita en el odontograma abierto;
    si el último está cerrado, se abre uno de evolución.
 9. **Pintar sectores** (feedback 1-ene): 4 caras, centro dividido (4 en molares, 2 en premolares, 1 en anteriores) y cada raíz, en azul
-   o rojo. Con mouse o lápiz se pinta directo; con el dedo se abre la pieza en grande. Repetir el color despinta. Es dibujo libre:
+   o rojo. Tocar una pieza **siempre la abre en grande** y ahí se pinta;
+   desde esa ventana también se elige para el tratamiento (Nueva visita) o se marca un hallazgo (ficha). Repetir el color despinta. Es dibujo libre:
    no cambia los hallazgos ni pone siglas.
 10. Al escribir una sigla con color fijo en la norma (CD, DEX…), el recuadro propone ese color; se puede cambiar.
 

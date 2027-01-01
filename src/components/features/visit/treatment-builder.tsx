@@ -109,7 +109,7 @@ export function TreatmentBuilder({
 
       <div className="flex flex-col gap-3">
         <Step n={2}>
-          Pieza dental <span className="font-semibold text-ink-muted">· toca una o varias</span>
+          Pieza dental <span className="font-semibold text-ink-muted">· toca un diente para pintarlo o elegirlo</span>
         </Step>
         <ToothPicker
           value={teeth}

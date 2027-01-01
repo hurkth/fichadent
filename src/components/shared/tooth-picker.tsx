@@ -31,7 +31,7 @@ export function ToothPicker({ value, onChange, wholeMouth, onWholeMouthChange, f
   return (
     <div className="flex flex-col gap-3">
       <div className={cn(wholeMouth && 'opacity-50')}>
-        <ResponsiveChart findings={findings} selected={value} onPick={toggle} pickLabel="Elegir pieza" onNote={onMark && ((n) => onMark({ kind: 'note', ...n }))} onPaint={onMark && ((p) => onMark({ kind: 'paint', ...p }))} />
+        <ResponsiveChart findings={findings} selected={value} onPick={toggle} pickLabel={(t) => (value.includes(t) ? 'Quitar del tratamiento' : 'Elegir para el tratamiento')} onNote={onMark && ((n) => onMark({ kind: 'note', ...n }))} onPaint={onMark && ((p) => onMark({ kind: 'paint', ...p }))} />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

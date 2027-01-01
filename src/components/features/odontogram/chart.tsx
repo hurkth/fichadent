@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useId, type KeyboardEvent, type MouseEvent } from 'react';
+import { Fragment, useId, type KeyboardEvent } from 'react';
 import {
   boxesOf, isAnterior, isChartLeft, isMolar, isUpper, paintOf, rootCount, rowOf, surfaceAt, teethOf,
   type Finding, type FindingState, type Surface,
@@ -309,7 +309,7 @@ function Boxes({ tooth, findings, onBox }: { tooth: string; findings: Finding[];
                     e.preventDefault();
                     onBox(tooth, i);
                   },
-                  className: 'cursor-pointer outline-none [&:focus-visible>rect]:fill-brand-500/25 [&:hover>rect]:fill-brand-500/15',
+                  className: 'cursor-pointer outline-none [&:focus-visible>rect]:fill-brand-500/25 [@media(hover:hover)]:[&:hover>rect]:fill-brand-500/15',
                 }
               : {})}
           >
@@ -336,7 +336,7 @@ export interface OdontogramChartProps {
   /** Muestra solo un cuadrante (pantallas angostas). */
   quadrant?: Quadrant;
   /** Sin esto, el gráfico es de solo lectura. */
-  onPick?: (tooth: string, surface: Surface | null, part: string | null) => void;
+  onPick?: (tooth: string) => void;
   /** Tocar un recuadro para escribir en él (0 = el más cercano al diente). */
   onBox?: (tooth: string, box: number) => void;
   /** Piezas elegidas (al registrar un tratamiento). */
@@ -365,10 +365,6 @@ export function OdontogramChart({ findings, quadrant, onPick, onBox, selected, c
         const g = geo(tooth);
         const own = findings.filter((f) => f.tooth === tooth && !f.to);
         const count = findings.filter((f) => teethOf(f).includes(tooth)).length;
-        const pick = (e: MouseEvent | KeyboardEvent) => {
-          const el = e.target instanceof Element ? e.target : null;
-          onPick?.(tooth, (el?.getAttribute('data-surface') as Surface | null) ?? null, el?.getAttribute('data-part') ?? null);
-        };
         const top = Math.min(g.numberY, g.crownY, g.apexY) - 14;
         const bottom = Math.max(g.numberY, g.crownY, g.apexY) + (g.temp ? 14 : 20);
         return (
@@ -381,13 +377,13 @@ export function OdontogramChart({ findings, quadrant, onPick, onBox, selected, c
                     tabIndex: 0,
                     'aria-label': `Pieza ${tooth}${count ? `, ${count} ${count === 1 ? 'hallazgo' : 'hallazgos'}` : ''}`,
                     'aria-pressed': selected ? selected.includes(tooth) : undefined,
-                    onClick: pick,
+                    onClick: () => onPick(tooth),
                     onKeyDown: (e: KeyboardEvent) => {
                       if (e.key !== 'Enter' && e.key !== ' ') return;
                       e.preventDefault();
-                      pick(e);
+                      onPick(tooth);
                     },
-                    className: 'cursor-pointer outline-none [&:focus-visible>rect:first-child]:stroke-brand-500 [&:focus-visible>rect:first-child]:stroke-[3px] [&:hover>rect:first-child]:fill-brand-500/15',
+                    className: 'cursor-pointer outline-none [&:focus-visible>rect:first-child]:stroke-brand-500 [&:focus-visible>rect:first-child]:stroke-[3px] [@media(hover:hover)]:[&:hover>rect:first-child]:fill-brand-500/15',
                   }
                 : { 'aria-hidden': true })}
             >

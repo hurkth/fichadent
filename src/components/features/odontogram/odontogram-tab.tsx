@@ -15,7 +15,7 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { UnsavedGuard } from '@/components/shared/unsaved-guard';
 import { saveOdontogram, startOdontogram } from '@/lib/actions/odontograms';
 import { formatDate } from '@/lib/format';
-import { addFinding, describeFinding, setBoxNote, setPaint, type Finding, type Surface } from '@/lib/odontogram';
+import { addFinding, describeFinding, setBoxNote, setPaint, type Finding } from '@/lib/odontogram';
 import type { Odontogram, Patient } from '@/types/domain';
 import { INK } from './chart';
 import { PrintSheet, sortFindings } from './print-sheet';
@@ -98,7 +98,7 @@ function OdontogramEditor({ patient, odontogram: o, onStartNew, starting }: { pa
   const [specifications, setSpecifications] = useState(o.specifications ?? '');
   const [observations, setObservations] = useState(o.observations ?? '');
   const [dirty, setDirty] = useState(false);
-  const [target, setTarget] = useState<{ tooth: string; surface: Surface | null } | null>(null);
+  const [target, setTarget] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
 
   const closed = o.closed_at !== null;
@@ -107,7 +107,7 @@ function OdontogramEditor({ patient, odontogram: o, onStartNew, starting }: { pa
     set(v);
     setDirty(true);
   };
-  const pick = closed || pending ? undefined : (tooth: string, surface: Surface | null) => setTarget({ tooth, surface });
+  const pick = closed || pending ? undefined : (tooth: string) => setTarget(tooth);
 
   const save = (close: boolean) =>
     startTransition(async () => {
@@ -157,9 +157,9 @@ function OdontogramEditor({ patient, odontogram: o, onStartNew, starting }: { pa
           </div>
         </div>
 
-        {!closed ? <p className="m-0 text-[15px] font-medium text-ink-muted">Toca un diente, o una de sus caras, y elige lo que encontraste. Toca un recuadro para escribir en él. Con Pintar, coloreas cada parte del diente.</p> : null}
+        {!closed ? <p className="m-0 text-[15px] font-medium text-ink-muted">Toca un diente para verlo en grande, pintarlo o marcar un hallazgo. Toca un recuadro para escribir en él.</p> : null}
 
-        <ResponsiveChart findings={findings} onPick={pick} onNote={pick && ((n) => edit(setFindings)(setBoxNote(findings, n)))} onPaint={pick && ((p) => edit(setFindings)(setPaint(findings, p)))} />
+        <ResponsiveChart findings={findings} pickLabel={() => 'Marcar hallazgo'} onPick={pick} onNote={pick && ((n) => edit(setFindings)(setBoxNote(findings, n)))} onPaint={pick && ((p) => edit(setFindings)(setPaint(findings, p)))} />
         <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-ink-muted">
           <span className="flex items-center gap-2">
             <span aria-hidden className="size-3 rounded-full" style={{ background: INK.good }} />
@@ -208,8 +208,8 @@ function OdontogramEditor({ patient, odontogram: o, onStartNew, starting }: { pa
 
       {target ? (
         <ToothDialog
-          key={target.tooth}
-          {...target}
+          key={target}
+          tooth={target}
           findings={findings}
           onAdd={(f) => edit(setFindings)(addFinding(findings, f))}
           onRemove={(id) => edit(setFindings)(findings.filter((f) => f.id !== id))}

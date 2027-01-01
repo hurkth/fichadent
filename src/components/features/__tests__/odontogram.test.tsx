@@ -33,14 +33,16 @@ it('sin odontograma ofrece empezar el inicial', async () => {
   await waitFor(() => expect(start).toHaveBeenCalledWith(fxPatient.id));
 });
 
-it('marca una caries tocando la cara y la guarda', async () => {
+it('marca una caries y la guarda', async () => {
   show([{ ...open, findings: [] }]);
-  fireEvent.click(tooth('36').querySelector('[data-surface="M"]')!);
+  fireEvent.click(tooth('36'));
+  fireEvent.click(screen.getByRole('button', { name: 'Marcar hallazgo' }));
   const dialog = screen.getByRole('dialog', { name: 'Pieza 36' });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Caries' }));
   fireEvent.click(within(dialog).getByRole('button', { name: 'Agregar hallazgo' }));
   expect(within(dialog).getByRole('alert')).toHaveTextContent('Elige una opción.');
   fireEvent.click(within(dialog).getByRole('radio', { name: 'CD · En dentina' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Mesial' }));
   fireEvent.click(within(dialog).getByRole('button', { name: 'Agregar hallazgo' }));
   fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
   await waitFor(() => expect(save).toHaveBeenCalled());
@@ -99,18 +101,12 @@ it('en Nueva visita, los recuadros se guardan antes que la visita; si fallan, la
   expect(notes).toHaveBeenLastCalledWith('p', [{ kind: 'note', tooth: '55', box: 0, text: 'X', state: 'good' }]);
 });
 
-it('pinta un sector con mouse y, con el dedo, abre el diente en grande', async () => {
+it('tocar un diente lo abre en grande; ahí se pinta y se guarda', async () => {
   show([{ ...open, findings: [] }]);
-  fireEvent.click(screen.getByRole('radio', { name: 'Pintar' }));
-  const full = () => screen.getAllByRole('button', { name: /^Pieza 16(,|$)/ }).at(-1)!;
-  fireEvent.click(full().querySelector('[data-part="OMV"]')!);
-  expect(screen.queryByRole('dialog', { name: /Pintar/ })).toBeNull();
-
-  const root = full().querySelector('[data-part="R2"]')!;
-  fireEvent(root, Object.assign(new Event('pointerdown', { bubbles: true }), { pointerType: 'touch' }));
-  fireEvent.click(root);
-  const dialog = screen.getByRole('dialog', { name: 'Pintar la pieza 16' });
+  fireEvent.click(tooth('16').querySelector('[data-part="OMV"]')!);
+  const dialog = screen.getByRole('dialog', { name: 'Pieza 16' });
   const part = (p: string) => dialog.querySelector(`[data-part="${p}"]`)!;
+  fireEvent.click(part('OMV'));
   fireEvent.click(within(dialog).getByRole('radio', { name: 'Azul' }));
   fireEvent.click(part('R2'));
   fireEvent.click(part('V'));
@@ -123,4 +119,17 @@ it('pinta un sector con mouse y, con el dedo, abre el diente en grande', async (
     { id: 'p16-good', code: 'paint', tooth: '16', parts: ['R2'], state: 'good' },
     { id: 'p16-bad', code: 'paint', tooth: '16', parts: ['OMV'], state: 'bad' },
   ]);
+});
+
+it('en Nueva visita, el diente en grande también se elige para el tratamiento', async () => {
+  notes.mockReset().mockResolvedValue({ ok: true });
+  visit.mockReset().mockResolvedValue({ ok: true, data: { id: 'v', count: 0 } });
+  render(<Toaster><ClinicProvider value={{ ...fxSession, team: fxSession.team.slice(0, 1) }}><VisitForm patient={{ id: 'p', name: 'Rosa', shortName: 'Rosa', record_number: 'HC-1' }} alerts={[]} services={[]} /></ClinicProvider></Toaster>);
+  fireEvent.click(tooth('22'));
+  fireEvent.click(screen.getByRole('dialog', { name: 'Pieza 22' }).querySelector('[data-part="D"]')!);
+  fireEvent.click(screen.getByRole('button', { name: 'Elegir para el tratamiento' }));
+  expect(screen.queryByRole('dialog', { name: 'Pieza 22' })).toBeNull();
+  expect(screen.getByText('Pieza 22')).toBeInTheDocument();
+  fireEvent.click(screen.getAllByRole('button', { name: 'Guardar visita' }).at(-1)!);
+  await waitFor(() => expect(notes).toHaveBeenCalledWith('p', [{ kind: 'paint', tooth: '22', part: 'D', state: 'bad' }]));
 });
