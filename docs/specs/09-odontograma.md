@@ -1,6 +1,6 @@
 # Spec 09 · Odontograma
 
-> Estado: **implementado** en `feat/odontograma`. Requiere la migración 0009, **sin aplicar** en el proyecto `fichadent`.
+> Estado: **implementado**. Migración 0009 aplicada en el proyecto `fichadent` el 1-ene-2027.
 > Pide: feedback de las odontólogas (31-dic-2026), «llenarlo tal cual el formato oficial».
 
 ## 1. Base
