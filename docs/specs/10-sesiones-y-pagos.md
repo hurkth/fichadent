@@ -1,6 +1,6 @@
 # Spec 10 · Tratamientos en varias sesiones y pagos por partes
 
-> Estado: **implementado** en `feat/sesiones-y-pagos`. Requiere la migración 0010 **antes** de publicar: «Guardar visita» usa `save_visit()`.
+> Estado: **implementado**. Migración 0010 aplicada en el proyecto `fichadent` el 2-ene-2027 («Guardar visita» usa `save_visit()`).
 > Pide: feedback de las odontólogas (2-ene-2027): «una endodoncia sale 500, en 3 visitas, y la pagan por partes».
 
 ## 1. Reglas
