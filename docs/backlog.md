@@ -26,6 +26,13 @@
       Evidencia: 35 % menos órdenes al paciente equivocado con foto en la historia ([JAMA Netw Open 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7658731)); no hay evidencia para avatares dibujados.
   - Listo cuando: pide consentimiento, en menores al apoderado; se puede quitar; sin foto no deja un hueco.
 
+## Sesiones y pagos (spec 10)
+
+- [x] Un tratamiento en varias visitas, con pagos por partes y saldo (feedback de las odontólogas, 2-ene).
+- [ ] Recibo para imprimir o enviar por WhatsApp.
+- [ ] Lista de pacientes con saldo y caja del día (cuánto entró y por qué medio).
+- [ ] Número de sesiones previstas («2 de 3»).
+
 ## Odontograma (spec 09)
 
 - [x] Formato de la NTS N.° 188-MINSA: inicial y evolución, hallazgos, recuadros, bloqueo al cerrar e impresión (feedback de las odontólogas, 31-dic).

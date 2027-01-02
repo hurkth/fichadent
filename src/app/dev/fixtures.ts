@@ -2,7 +2,8 @@
  * Datos de ejemplo para /dev/* (solo desarrollo). Copian los del diseño
  * para comparar pantalla a pantalla sin conectar Supabase.
  */
-import type { AgendaItem, ClinicSession, FileWithUrl, Patient, PatientCard, PatientCondition, Service, VisitWithTreatments, Odontogram } from '@/types/domain';
+import type { AgendaItem, ClinicSession, FileWithUrl, Patient, PatientCard, PatientCondition, Service, VisitWithTreatments, Odontogram, Payment, TreatmentWithService } from '@/types/domain';
+import { linkVisits } from '@/lib/visits';
 import type { Finding } from '@/lib/odontogram';
 
 const now = '2026-10-05T14:00:00Z';
@@ -82,12 +83,13 @@ const tr = (n: number, visit: number, service: { id: string; name: string }, too
   status,
   notes: null,
   price: PRICES[service.name] ?? null,
+  billable: visit !== 3,
   deleted_at: null,
   created_by: null,
   created_at: `2026-09-0${n}T10:00:00Z`,
   updated_at: now,
 });
-const visit = (n: number, date: string, reason: string, notes: string, treatments: ReturnType<typeof tr>[]): VisitWithTreatments => ({
+const visit = (n: number, date: string, reason: string, notes: string, treatments: Omit<TreatmentWithService, 'payments' | 'sessions'>[]): VisitWithTreatments => ({
   id: uid(400 + n),
   clinic_id: clinic,
   patient_id: uid(1),
@@ -100,10 +102,18 @@ const visit = (n: number, date: string, reason: string, notes: string, treatment
   doctor_id: uid(n === 2 ? 901 : 900),
   created_at: `${date}T15:00:00Z`,
   updated_at: now,
-  treatments,
+  treatments: treatments as TreatmentWithService[],
+  continued: [],
 });
 
-export const fxVisits: VisitWithTreatments[] = [
+const pay = (n: number, treatment: number, visit: number | null, amount: number, paid_on: string, voided = false): Payment => ({
+  id: uid(970 + n), clinic_id: clinic, patient_id: uid(1), treatment_id: uid(300 + treatment), visit_id: visit ? uid(400 + visit) : null, amount, method: n === 2 ? 'wallet' : 'cash', paid_on,
+  voided_at: voided ? now : null, voided_by: voided ? uid(900) : null, created_by: null, created_at: `${paid_on}T15:00:00Z`,
+});
+
+/** Endodoncia de S/ 500 en curso: sesión 1 (pagó 100) y sesión 2 (pagó 200). */
+export const fxVisits: VisitWithTreatments[] = linkVisits([
+  visit(4, '2026-10-02', 'Continúa endodoncia', '', []),
   visit(1, '2026-09-28', 'Dolor en molar inferior derecho', 'Apertura cameral y conductometría. Medicación intraconducto con hidróxido de calcio. Refiere dolor a la percusión.', [
     tr(1, 1, svc(5, 'Endodoncia multirradicular'), '46', 'in_progress'),
     tr(2, 1, svc(18, 'Rayos X'), '46', 'done'),
@@ -116,7 +126,13 @@ export const fxVisits: VisitWithTreatments[] = [
     tr(5, 3, svc(1, 'Resina simple'), '24', 'done'),
     tr(6, 3, svc(2, 'Resina compuesta'), '15', 'planned'),
   ]),
-];
+], [
+  pay(1, 1, 1, 100, '2026-09-28'), pay(2, 1, 4, 200, '2026-10-02'), pay(3, 1, null, 50, '2026-10-02', true),
+  pay(4, 2, 1, 30, '2026-09-28'), pay(5, 3, 2, 80, '2026-09-14'),
+], [
+  { treatment_id: uid(301), visit_id: uid(401), notes: null }, { treatment_id: uid(301), visit_id: uid(404), notes: 'Conductometría' },
+  ...[[2, 1], [3, 2], [4, 2], [5, 3]].map(([t, v]) => ({ treatment_id: uid(300 + t!), visit_id: uid(400 + v!), notes: null })),
+]);
 
 const file = (n: number, kind: FileWithUrl['kind'], caption: string | null, created: string, page: number | null = null): FileWithUrl => ({
   id: uid(500 + n),

@@ -13,7 +13,7 @@ import { updateTreatmentStatus } from '@/lib/actions/visits';
 import { cn } from '@/lib/cn';
 import { dayParts, formatSoles, pluralize, sumPrices } from '@/lib/format';
 import { toothLabel } from '@/lib/teeth';
-import type { TreatmentStatus, VisitWithTreatments } from '@/types/domain';
+import type { TreatmentStatus, TreatmentWithService, VisitWithTreatments } from '@/types/domain';
 
 type Filter = 'all' | TreatmentStatus;
 
@@ -39,7 +39,10 @@ export function VisitsTab({ patientId, visits, paperPages, paperDate }: VisitsTa
   const [, startTransition] = useTransition();
   const toast = useToast();
   const [optimistic, setOptimistic] = useOptimistic(visits, (state, change: { id: string; status: TreatmentStatus }) =>
-    state.map((v) => ({ ...v, treatments: v.treatments.map((t) => (t.id === change.id ? { ...t, status: change.status } : t)) })),
+    state.map((v) => {
+      const apply = (list: TreatmentWithService[]) => list.map((t) => (t.id === change.id ? { ...t, status: change.status } : t));
+      return { ...v, treatments: apply(v.treatments), continued: apply(v.continued) };
+    }),
   );
 
   const changeStatus = (id: string, status: TreatmentStatus) => {
@@ -65,8 +68,14 @@ export function VisitsTab({ patientId, visits, paperPages, paperDate }: VisitsTa
   }
 
   const shown = optimistic
-    .map((v) => ({ ...v, treatments: filter === 'all' ? v.treatments : v.treatments.filter((t) => t.status === filter) }))
-    .filter((v) => filter === 'all' || v.treatments.length > 0);
+    .map((v) => {
+      const keep = (list: TreatmentWithService[]) => (filter === 'all' ? list : list.filter((t) => t.status === filter));
+      return { ...v, treatments: keep(v.treatments), continued: keep(v.continued) };
+    })
+    .filter((v) => filter === 'all' || v.treatments.length + v.continued.length > 0);
+  /** Lo que pagó en cada visita, por cualquier tratamiento. */
+  const paidIn = (visitId: string) =>
+    sumPrices(visits.flatMap((v) => v.treatments.flatMap((t) => t.payments)).filter((p) => p.visit_id === visitId && !p.voided_at).map((p) => ({ price: Number(p.amount) })));
 
   const entries = shown.length + (filter === 'all' && paperPages > 0 ? 1 : 0);
 
@@ -90,10 +99,24 @@ export function VisitsTab({ patientId, visits, paperPages, paperDate }: VisitsTa
               <TimelineEntry key={v.id} first={i === 0} {...dayParts(v.visit_date)}>
                 {v.reason ? <p className="m-0 text-[17px] font-extrabold">{v.reason}</p> : null}
                 <AttendedBy doctorId={v.doctor_id} />
+                {v.continued.map((t) => {
+                  const i = t.sessions.findIndex((s) => s.visit_id === v.id);
+                  return (
+                    <TreatmentItem
+                      key={t.id}
+                      name={`${t.service.name} · Sesión ${i + 1}`}
+                      toothText={toothLabel(t.tooth)}
+                      status={t.status}
+                      notes={t.sessions[i]?.notes}
+                      busy={pendingId === t.id}
+                      onStatusChange={(s) => changeStatus(t.id, s)}
+                    />
+                  );
+                })}
                 {v.treatments.map((t) => (
                   <TreatmentItem
                     key={t.id}
-                    name={t.service.name}
+                    name={t.sessions.length > 1 ? `${t.service.name} · Sesión 1` : t.service.name}
                     toothText={toothLabel(t.tooth)}
                     status={t.status}
                     notes={t.notes}
@@ -105,6 +128,11 @@ export function VisitsTab({ patientId, visits, paperPages, paperDate }: VisitsTa
                 {v.treatments.some((t) => t.price !== null) ? (
                   <p className="m-0 flex justify-end gap-2 text-[15px] font-bold text-ink-muted">
                     Total <span className="tabular font-extrabold text-ink">{formatSoles(sumPrices(v.treatments))}</span>
+                  </p>
+                ) : null}
+                {paidIn(v.id) > 0 ? (
+                  <p className="m-0 flex justify-end gap-2 text-[15px] font-bold text-ink-muted">
+                    Pagó en esta visita <span className="tabular font-extrabold text-ink">{formatSoles(paidIn(v.id))}</span>
                   </p>
                 ) : null}
                 {v.notes ? <p className="m-0 text-[15px] leading-relaxed font-medium text-ink-muted">{v.notes}</p> : null}

@@ -29,6 +29,8 @@ import { RecentPatients } from "@/components/features/search/recent-patients";
 import { NextAppointmentCard } from "@/components/features/search/next-appointment-card";
 import { TodayStrip } from "@/components/features/search/today-strip";
 import { limaToday, pickNext } from "@/lib/agenda";
+import { PaymentsTab } from "@/components/features/patient/payments-tab";
+import { billingSummary, ongoingTreatments } from "@/lib/billing";
 import { VisitForm } from "@/components/features/visit/visit-form";
 import { pendingTreatments } from "@/lib/data/visits";
 import { AgendaView } from "@/components/features/agenda/agenda-view";
@@ -204,6 +206,7 @@ export default async function DevScreen({
             lastVisit={fxVisits[0]!}
             pending={pendingTreatments(fxVisits)}
             recentFiles={fxFiles.slice(0, 3)}
+            balance={billingSummary(fxVisits.flatMap((v) => v.treatments)).balance}
           />
         ),
         visitas: (
@@ -217,6 +220,7 @@ export default async function DevScreen({
         odontograma: (
           <OdontogramTab patient={fxPatient} odontograms={fxOdontograms} />
         ),
+        pagos: <PaymentsTab patientId={id} visits={fxVisits} />,
         antecedentes: (
           <ConditionsTab patientId={id} conditions={fxConditions} />
         ),
@@ -285,6 +289,7 @@ export default async function DevScreen({
             alerts={fxAlerts}
             services={fxServices}
             findings={fxOdontograms[0]?.findings}
+            ongoing={ongoingTreatments(fxVisits)}
           />
         </main>
       );

@@ -268,6 +268,8 @@ export type Database = {
           notes: string | null;
           /** Precio cobrado (0003). null = sin precio. */
           price: number | null;
+          /** Cuenta para el saldo (0010). false = anterior al registro de pagos. */
+          billable: boolean;
           deleted_at: string | null;
           created_by: string | null;
         } & Timestamps;
@@ -287,6 +289,33 @@ export type Database = {
           price?: number | null;
           deleted_at?: string | null;
         };
+        Relationships: [];
+      };
+      /** Visitas en que se trabajó un tratamiento (0010). */
+      treatment_sessions: {
+        Row: { id: string; clinic_id: string; treatment_id: string; visit_id: string; notes: string | null; created_by: string | null; created_at: string };
+        Insert: { treatment_id: string; visit_id: string; notes?: string | null };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      /** Abonos a un tratamiento (0010). No se editan: se anulan. */
+      payments: {
+        Row: {
+          id: string;
+          clinic_id: string;
+          patient_id: string;
+          treatment_id: string;
+          visit_id: string | null;
+          amount: number;
+          method: 'cash' | 'wallet' | 'card' | 'transfer';
+          paid_on: string;
+          voided_at: string | null;
+          voided_by: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: { patient_id: string; treatment_id: string; visit_id?: string | null; amount: number; method?: 'cash' | 'wallet' | 'card' | 'transfer'; paid_on?: string };
+        Update: { voided_at?: string };
         Relationships: [];
       };
       /** Odontogramas (0009). Cerrado = inalterable. */
@@ -401,6 +430,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      save_visit: { Args: { p_patient: string; p_visit: Json; p_treatments?: Json; p_sessions?: Json; p_method?: string }; Returns: string };
       search_patients: { Args: { q: string; max_results?: number }; Returns: Json[] };
       recent_patients: { Args: { max_results?: number }; Returns: Json[] };
       current_clinic_id: { Args: Record<PropertyKey, never>; Returns: string };

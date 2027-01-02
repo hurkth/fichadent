@@ -11,6 +11,9 @@ export type PatientFile = Tables['files']['Row'];
 
 export type Odontogram = Omit<Tables['odontograms']['Row'], 'findings'> & { findings: import('@/lib/odontogram').Finding[] };
 
+export type Payment = Tables['payments']['Row'];
+export type PaymentMethod = Payment['method'];
+
 export type TreatmentStatus = Treatment['status'];
 export type AppointmentStatus = Tables['appointments']['Row']['status'];
 export type FileKind = PatientFile['kind'];
@@ -42,10 +45,17 @@ export interface PatientCondition {
 
 export interface TreatmentWithService extends Treatment {
   service: Pick<Service, 'id' | 'name'>;
+  /** Pagos, incluidos los anulados, del más antiguo al más reciente. */
+  payments: Payment[];
+  /** Visitas en que se trabajó, en orden. */
+  sessions: { visit_id: string; notes: string | null }[];
 }
 
 export interface VisitWithTreatments extends Visit {
+  /** Registrados en esta visita. */
   treatments: TreatmentWithService[];
+  /** De visitas anteriores, continuados en esta. */
+  continued: TreatmentWithService[];
 }
 
 export interface FileWithUrl extends PatientFile {
@@ -63,6 +73,8 @@ export interface DraftTreatment {
   notes?: string;
   /** Precio por pieza (o por el tratamiento si es boca completa). null = sin precio. */
   price: number | null;
+  /** Lo que paga hoy por todo el tratamiento. null = nada. */
+  paid: number | null;
 }
 
 /** Resultado estándar de las Server Actions. */

@@ -10,6 +10,7 @@ import { Input, Textarea } from '@/components/ui/input';
 import { ServicePicker } from '@/components/shared/service-picker';
 import { ToothPicker } from '@/components/shared/tooth-picker';
 import { TREATMENT_STATUS, TREATMENT_STATUS_ORDER } from '@/lib/constants';
+import { money, paymentError } from '@/lib/billing';
 import { formatSoles, parseSoles } from '@/lib/format';
 import type { Finding, Mark } from '@/lib/odontogram';
 import type { DraftTreatment, Service, TreatmentStatus } from '@/types/domain';
@@ -25,7 +26,7 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
   );
 }
 
-/** 4 pasos: servicio → pieza(s) FDI → estado → notas → Agregar. */
+/** Servicio → pieza(s) → estado → notas → precio → lo que paga hoy → Agregar. */
 export function TreatmentBuilder({
   services,
   findings,
@@ -50,6 +51,8 @@ export function TreatmentBuilder({
   const [status, setStatus] = useState<TreatmentStatus>('done');
   const [notes, setNotes] = useState('');
   const [priceText, setPriceText] = useState('');
+  const [paidText, setPaidText] = useState('');
+  const [paidError, setPaidError] = useState<string>();
   const [error, setError] = useState<string>();
   const [priceError, setPriceError] = useState<string>();
 
@@ -68,6 +71,13 @@ export function TreatmentBuilder({
       setPriceError('Escribe el precio en soles, ej. 80 o 80.50');
       return;
     }
+    const paid = parseSoles(paidText);
+    const pieces = wholeMouth || teeth.length === 0 ? 1 : teeth.length;
+    const wrong = paymentError(paid, price === null ? null : money(price * pieces));
+    if (wrong) {
+      setPaidError(wrong);
+      return;
+    }
     onAdd({
       key: crypto.randomUUID(),
       serviceId: service.id,
@@ -77,6 +87,7 @@ export function TreatmentBuilder({
       status,
       notes: notes.trim() || undefined,
       price,
+      paid: paid || null,
     });
     setServiceId(null);
     setTeeth([]);
@@ -84,8 +95,10 @@ export function TreatmentBuilder({
     setStatus('done');
     setNotes('');
     setPriceText('');
+    setPaidText('');
     setError(undefined);
     setPriceError(undefined);
+    setPaidError(undefined);
   };
 
   return (
@@ -173,6 +186,7 @@ export function TreatmentBuilder({
             onChange={(e) => {
               setPriceText(e.target.value);
               setPriceError(undefined);
+              setPaidError(undefined);
             }}
             className="tabular md:max-w-[220px]"
             aria-describedby="treatment-price-help"
@@ -184,6 +198,35 @@ export function TreatmentBuilder({
               `${teeth.length} piezas · ${formatSoles((parseSoles(priceText) ?? 0) * teeth.length)}`
             ) : (
               'Tu precio viene de Ajustes › Precios.'
+            )}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <Step n={6}>
+          <label htmlFor="treatment-paid">Paga hoy</label> <span className="font-semibold text-ink-muted">· opcional</span>
+        </Step>
+        <div className="flex flex-wrap items-center gap-3">
+          <Input
+            id="treatment-paid"
+            inputMode="decimal"
+            prefix="S/"
+            placeholder="0"
+            value={paidText}
+            invalid={!!paidError}
+            onChange={(e) => {
+              setPaidText(e.target.value);
+              setPaidError(undefined);
+            }}
+            className="tabular md:max-w-[220px]"
+            aria-describedby="treatment-paid-help"
+          />
+          <span id="treatment-paid-help" className="text-[13px] font-semibold text-ink-muted">
+            {paidError ? (
+              <span role="alert" className="font-bold text-alert">{paidError}</span>
+            ) : (
+              'Si paga por partes, escribe solo lo de hoy. Si sigue otro día, déjalo En proceso.'
             )}
           </span>
         </div>

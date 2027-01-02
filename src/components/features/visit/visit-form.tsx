@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
-import { Chip } from '@/components/ui/chip';
+import { Chip, ChipGroup } from '@/components/ui/chip';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
@@ -18,11 +18,13 @@ import { TreatmentItem } from '@/components/shared/treatment-item';
 import { saveMarks } from '@/lib/actions/odontograms';
 import { createVisit } from '@/lib/actions/visits';
 import { VISIT_REASONS } from '@/lib/constants';
-import { formatCompactDate, formatSoles, pluralize, todayISO } from '@/lib/format';
+import { PAYMENT_METHODS, money, paymentError, type OngoingTreatment } from '@/lib/billing';
+import { formatCompactDate, formatSoles, parseSoles, pluralize, todayISO } from '@/lib/format';
 import { defaultDoctor } from '@/lib/team';
 import { teethLabel } from '@/lib/teeth';
 import { applyMark, pushMark, type Finding, type Mark } from '@/lib/odontogram';
-import type { DraftTreatment, Service } from '@/types/domain';
+import type { DraftTreatment, PaymentMethod, Service } from '@/types/domain';
+import { ContinueTreatments, EMPTY_SESSION, type SessionDraft } from './continue-treatments';
 import { TreatmentBuilder } from './treatment-builder';
 
 export interface VisitFormProps {
@@ -30,6 +32,10 @@ export interface VisitFormProps {
   alerts: string[];
   services: (Pick<Service, 'id' | 'name' | 'category' | 'requires_tooth' | 'sort_order'> & { price?: number | null })[];
   findings?: Finding[];
+  /** Tratamientos sin terminar de visitas anteriores. */
+  ongoing?: OngoingTreatment[];
+  /** Tratamiento que ya llega marcado para continuar. */
+  continueId?: string;
   appointmentId?: string | null;
   /** Odontólogo de la cita, si viene de una. */
   appointmentDoctorId?: string | null;
@@ -37,9 +43,10 @@ export interface VisitFormProps {
 
 const FORM_ID = 'visit-form';
 const NO_FINDINGS: Finding[] = [];
+const NO_ONGOING: OngoingTreatment[] = [];
 
 /** F06 · Fecha, motivo y tratamientos de la visita. */
-export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, appointmentId, appointmentDoctorId }: VisitFormProps) {
+export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, ongoing = NO_ONGOING, continueId, appointmentId, appointmentDoctorId }: VisitFormProps) {
   const router = useRouter();
   const toast = useToast();
   const today = todayISO();
@@ -51,6 +58,9 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
   const [doctorId, setDoctorId] = useState<string | null>(() => defaultDoctor(team, me, appointmentDoctorId));
   /** Recuadros y sectores del odontograma marcados en esta visita. */
   const [marks, setMarks] = useState<Mark[]>([]);
+  const [sessions, setSessions] = useState<Record<string, SessionDraft>>(() => (ongoing.some((t) => t.id === continueId) ? { [continueId!]: EMPTY_SESSION } : {}));
+  const [sessionErrors, setSessionErrors] = useState<Record<string, string>>({});
+  const [method, setMethod] = useState<PaymentMethod>('cash');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -60,17 +70,31 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
   const [confirmPending, setConfirmPending] = useState(false);
 
   const back = `/pacientes/${patient.id}`;
-  const dirty = reason.trim() !== '' || notes.trim() !== '' || items.length > 0 || marks.length > 0 || pending !== null;
+  const dirty = reason.trim() !== '' || notes.trim() !== '' || items.length > 0 || marks.length > 0 || Object.keys(sessions).length > 0 || pending !== null;
   const rows = items.reduce((n, t) => n + (t.wholeMouth ? 1 : t.teeth.length), 0);
   /** Precio de la fila: por pieza × piezas (boca completa = una vez). */
   const linePrice = (t: DraftTreatment) => (t.price === null ? null : t.price * (t.wholeMouth || t.teeth.length === 0 ? 1 : t.teeth.length));
   const priced = items.filter((t) => t.price !== null);
   const total = priced.reduce((acc, t) => acc + (linePrice(t) ?? 0), 0);
 
+  const sessionPaid = (d: SessionDraft) => parseSoles(d.paid) || 0;
+  const paidToday = money(items.reduce((n, t) => n + (t.paid ?? 0), 0) + Object.values(sessions).reduce((n, d) => n + sessionPaid(d), 0));
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (many && !doctorId) {
       setError('Elige quién atiende la visita.');
+      return;
+    }
+    const wrong: Record<string, string> = {};
+    for (const t of ongoing) {
+      const d = sessions[t.id];
+      const message = d ? paymentError(parseSoles(d.paid), t.price === null ? null : money(t.price - t.paid)) : null;
+      if (message) wrong[t.id] = message;
+    }
+    setSessionErrors(wrong);
+    if (Object.keys(wrong).length) {
+      setError('Revisa el pago de los tratamientos en curso.');
       return;
     }
     if (pending) setConfirmPending(true);
@@ -96,7 +120,9 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
       notes,
       appointment_id: appointmentId ?? null,
       ...(many && doctorId ? { doctor_id: doctorId } : {}),
-      treatments: items.map(({ serviceId, teeth, wholeMouth, status, notes: n, price }) => ({ serviceId, teeth, wholeMouth, status, notes: n, price })),
+      treatments: items.map(({ serviceId, teeth, wholeMouth, status, notes: n, price, paid }) => ({ serviceId, teeth, wholeMouth, status, notes: n, price, paid })),
+      sessions: Object.entries(sessions).map(([treatmentId, d]) => ({ treatmentId, status: d.status, notes: d.notes, paid: sessionPaid(d) || null })),
+      method,
     });
     setSaving(false);
     if (!res.ok) {
@@ -168,8 +194,21 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
           ) : null}
         </Card>
 
+        {ongoing.length ? (
+          <ContinueTreatments
+            items={ongoing}
+            value={sessions}
+            errors={sessionErrors}
+            onChange={(v) => {
+              setSessions(v);
+              setSessionErrors({});
+              setError(null);
+            }}
+          />
+        ) : null}
+
         <Card as="section" className="flex flex-col gap-3 p-5 md:px-6">
-          <h2 className="m-0 text-lg font-extrabold">Tratamientos de esta visita · {items.length}</h2>
+          <h2 className="m-0 text-lg font-extrabold">Tratamientos nuevos · {items.length}</h2>
           {items.length ? (
             items.map((t) => (
               <TreatmentItem
@@ -177,14 +216,14 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
                 name={t.serviceName}
                 toothText={t.wholeMouth ? 'General' : teethLabel(t.teeth, false)}
                 status={t.status}
-                notes={t.notes}
+                notes={[t.notes, t.paid ? `Paga hoy ${formatSoles(t.paid)} · Saldo ${formatSoles(money((linePrice(t) ?? 0) - t.paid))}` : null].filter(Boolean).join(' · ') || null}
                 price={linePrice(t)}
                 onRemove={() => setItems((list) => list.filter((x) => x.key !== t.key))}
                 size="lg"
               />
             ))
           ) : (
-            <p className="m-0 text-[15px] font-semibold text-ink-muted">Aún no agregas tratamientos. Elige uno abajo.</p>
+            <p className="m-0 text-[15px] font-semibold text-ink-muted">{ongoing.length ? 'Si hoy empieza otro tratamiento, elígelo abajo.' : 'Aún no agregas tratamientos. Elige uno abajo.'}</p>
           )}
           {priced.length ? (
             <div className="flex items-center justify-between border-t border-line-soft pt-3">
@@ -198,6 +237,16 @@ export function VisitForm({ patient, alerts, services, findings = NO_FINDINGS, a
         </Card>
 
         <TreatmentBuilder services={services} findings={marks.reduce(applyMark, findings)} onMark={(m) => setMarks((l) => pushMark(l, m))} odontogramHref={`${back}?tab=odontograma`} onAdd={(t) => setItems((list) => [...list, t])} onPendingChange={setPending} />
+
+        {paidToday > 0 ? (
+          <Card as="section" className="flex flex-col gap-3 p-5 md:px-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="m-0 text-lg font-extrabold">Paga hoy</h2>
+              <span className="tabular text-xl font-extrabold">{formatSoles(paidToday)}</span>
+            </div>
+            <ChipGroup label="Forma de pago" size="sm" options={PAYMENT_METHODS} value={method} onChange={(m) => m && setMethod(m)} />
+          </Card>
+        ) : null}
 
         <Card as="section" className="flex flex-col gap-2 p-5 md:px-6">
           <label htmlFor="visit-notes" className="field-label">

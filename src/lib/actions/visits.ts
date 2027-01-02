@@ -3,17 +3,19 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { visitSchema, type VisitRawInput } from '@/lib/schemas/visit';
+import { money, splitPayment } from '@/lib/billing';
+import type { Json } from '@/types/database';
 import type { ActionResult, TreatmentStatus } from '@/types/domain';
 import { dbErrorMessage, fieldErrors } from './errors';
 
 /**
- * F06 · Guarda la visita y sus tratamientos.
+ * F06 · Guarda la visita, sus tratamientos, las sesiones que continúan y lo que paga hoy.
  * Un tratamiento con varias piezas → una fila por pieza (D-05). Boca completa → tooth null.
  */
 export async function createVisit(patientId: string, input: VisitRawInput): Promise<ActionResult<{ id: string; count: number }>> {
   const parsed = visitSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: 'Revisa los datos de la visita.', fieldErrors: fieldErrors(parsed.error) };
-  const { treatments, ...visit } = parsed.data;
+  const { treatments, sessions, method, ...visit } = parsed.data;
 
   const supabase = await createClient();
 
@@ -26,38 +28,31 @@ export async function createVisit(patientId: string, input: VisitRawInput): Prom
     if (missing) return { ok: false, error: `Elige la pieza para "${needsTooth.get(missing.serviceId)?.name}".` };
   }
 
-  const { data: created, error } = await supabase
-    .from('visits')
-    .insert({ ...visit, patient_id: patientId })
-    .select('id')
-    .single();
-  if (error) return { ok: false, error: dbErrorMessage(error) };
-
-  const rows = treatments.flatMap((t) =>
-    (t.wholeMouth || t.teeth.length === 0 ? [null] : t.teeth).map((tooth) => ({
-      patient_id: patientId,
-      visit_id: created.id,
-      service_id: t.serviceId,
-      tooth,
-      status: t.status,
-      notes: t.notes || null,
-      // Sin precio → la base usa el precio del consultorio (trigger de 0003).
-      ...(t.price !== null && t.price !== undefined ? { price: t.price } : {}),
-    })),
-  );
-
-  if (rows.length) {
-    const { error: e2 } = await supabase.from('treatments').insert(rows);
-    if (e2) {
-      // Sin transacciones desde el cliente: se archiva la visita a medias para no dejar basura.
-      await supabase.from('visits').update({ deleted_at: new Date().toISOString() }).eq('id', created.id);
-      return { ok: false, error: dbErrorMessage(e2) };
-    }
+  const rows: Json[] = [];
+  for (const t of treatments) {
+    const teeth = t.wholeMouth || t.teeth.length === 0 ? [null] : t.teeth;
+    const price = t.price ?? null;
+    const paid = t.paid ?? 0;
+    if (paid > 0 && price === null) return { ok: false, error: 'Ponle precio al tratamiento para registrar el pago.' };
+    if (price !== null && paid > money(price * teeth.length)) return { ok: false, error: 'El pago supera el precio del tratamiento.' };
+    const parts = splitPayment(paid, teeth.map(() => price ?? 0));
+    // Sin precio → la base usa el precio del consultorio (trigger de 0003).
+    teeth.forEach((tooth, i) => rows.push({ service_id: t.serviceId, tooth, status: t.status, notes: t.notes || null, price, paid: parts[i]! }));
   }
+
+  // Todo o nada: visita, tratamientos, sesiones y pagos (0010).
+  const { data: id, error } = await supabase.rpc('save_visit', {
+    p_patient: patientId,
+    p_visit: visit as unknown as Json,
+    p_treatments: rows,
+    p_sessions: sessions.map((x) => ({ treatment_id: x.treatmentId, status: x.status, notes: x.notes || null, paid: x.paid ?? 0 })),
+    p_method: method,
+  });
+  if (error) return { ok: false, error: dbErrorMessage(error) };
 
   revalidatePath(`/pacientes/${patientId}`);
   revalidatePath('/inicio');
-  return { ok: true, data: { id: created.id, count: rows.length } };
+  return { ok: true, data: { id, count: rows.length + sessions.length } };
 }
 
 /** Ficha · Visitas: cambiar estado de un tratamiento (ej. En proceso → Realizado). */

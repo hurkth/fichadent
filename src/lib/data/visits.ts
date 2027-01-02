@@ -1,30 +1,31 @@
 import 'server-only';
 import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
+import { linkVisits, type SessionRow } from '@/lib/visits';
 import type { TreatmentWithService, VisitWithTreatments } from '@/types/domain';
 
-const TREATMENT_COLUMNS =
-  'id, clinic_id, patient_id, visit_id, service_id, tooth, status, notes, price, deleted_at, created_by, created_at, updated_at, service:services(id, name)';
-
-/** Visitas con sus tratamientos, de la más reciente a la más antigua. */
+/** Visitas con sus tratamientos, sesiones y pagos, de la más reciente a la más antigua. */
 export const getVisits = cache(async (patientId: string): Promise<VisitWithTreatments[]> => {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from('visits')
-    .select(`*, treatments(${TREATMENT_COLUMNS})`)
-    .eq('patient_id', patientId)
-    .is('deleted_at', null)
-    .order('visit_date', { ascending: false })
-    .order('created_at', { ascending: false });
+  const [visitsRes, paymentsRes, sessionsRes] = await Promise.all([
+    supabase
+      .from('visits')
+      .select('*, treatments!treatments_clinic_id_visit_id_fkey(*, service:services(id, name))')
+      .eq('patient_id', patientId)
+      .is('deleted_at', null)
+      .order('visit_date', { ascending: false })
+      .order('created_at', { ascending: false }),
+    supabase.from('payments').select('*').eq('patient_id', patientId).order('paid_on').order('created_at'),
+    supabase.from('treatment_sessions').select('treatment_id, visit_id, notes, visit:visits!treatment_sessions_clinic_id_visit_id_fkey!inner(patient_id)').eq('visit.patient_id', patientId),
+  ]);
+  const error = visitsRes.error ?? paymentsRes.error ?? sessionsRes.error;
   if (error) throw error;
 
-  const visits = (data ?? []) as unknown as VisitWithTreatments[];
-  return visits.map((v) => ({
-    ...v,
-    treatments: (v.treatments ?? [])
-      .filter((t) => !t.deleted_at)
-      .sort((a, b) => a.created_at.localeCompare(b.created_at)),
-  }));
+  return linkVisits(
+    (visitsRes.data ?? []) as unknown as VisitWithTreatments[],
+    paymentsRes.data ?? [],
+    (sessionsRes.data ?? []) as unknown as SessionRow[],
+  );
 });
 
 /** Planificados y en proceso (Resumen · Tratamientos pendientes). */
