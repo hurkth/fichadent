@@ -6,6 +6,7 @@ import { ConditionsTab } from '@/components/features/patient/conditions-tab';
 import { FilesTab } from '@/components/features/files/files-tab';
 import { OdontogramTab } from '@/components/features/odontogram/odontogram-tab';
 import { PatientHeader, isPatientTab, type PatientTab } from '@/components/features/patient/patient-header';
+import { PaymentsTab } from '@/components/features/patient/payments-tab';
 import { PersonalDataTab } from '@/components/features/patient/personal-data-tab';
 import { SummaryTab } from '@/components/features/patient/summary-tab';
 import { VisitsTab } from '@/components/features/patient/visits-tab';
@@ -13,6 +14,7 @@ import { getOdontograms } from '@/lib/data/odontograms';
 import { getFiles } from '@/lib/data/files';
 import { getPatient, getPatientAlerts, getPatientConditions } from '@/lib/data/patients';
 import { getVisits, pendingTreatments } from '@/lib/data/visits';
+import { billingSummary } from '@/lib/billing';
 import { fullName } from '@/lib/format';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> };
@@ -35,7 +37,7 @@ export default async function PatientPage({ params, searchParams }: Props) {
   switch (tab) {
     case 'resumen': {
       const [visits, files] = await Promise.all([getVisits(id), getFiles(id)]);
-      content = <SummaryTab patientId={id} lastVisit={visits[0] ?? null} pending={pendingTreatments(visits)} recentFiles={files.slice(0, 3)} />;
+      content = <SummaryTab patientId={id} lastVisit={visits[0] ?? null} pending={pendingTreatments(visits)} balance={billingSummary(visits.flatMap((v) => v.treatments)).balance} recentFiles={files.slice(0, 3)} />;
       break;
     }
     case 'visitas': {
@@ -46,6 +48,9 @@ export default async function PatientPage({ params, searchParams }: Props) {
     }
     case 'odontograma':
       content = <OdontogramTab patient={patient} odontograms={await getOdontograms(id)} />;
+      break;
+    case 'pagos':
+      content = <PaymentsTab patientId={id} visits={await getVisits(id)} />;
       break;
     case 'antecedentes':
       content = <ConditionsTab patientId={id} conditions={await getPatientConditions(id)} />;

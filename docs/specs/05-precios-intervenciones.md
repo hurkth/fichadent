@@ -23,5 +23,5 @@
 - UI: `src/components/features/settings/service-prices-form.tsx`; precio en `service-picker`, `treatment-builder` (paso 5), `treatment-item`, `visit-form`, `visits-tab`, `summary-tab`.
 - Vista previa sin Supabase: `/dev/precios` y `/dev/nueva-visita`.
 
-## Fuera de alcance (siguiente paso posible)
-Cobros y pagos (saldo del paciente, pagos parciales, recibos). `treatments.price` ya deja la base lista para eso.
+## Después
+Sesiones, pagos parciales y saldo: spec 10. Recibos: backlog.
